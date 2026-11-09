@@ -1,0 +1,177 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package gui {
+  class Home {
+    - frame : JFrame
+    - campoLogin : JTextField
+    - campoPassword : JPasswordField
+    + Home(controller : Controller)
+    + mostra() : void
+    - accedi() : void
+    + {static} main(args : String[]) : void
+  }
+
+  abstract class Finestra {
+    # frame : JFrame
+    - pannelloPulsanti : JPanel
+    - areaRisultati : JTextArea
+    # Finestra(titolo : String, controller : Controller, home : Home)
+    + mostra() : void
+    # aggiungiPulsante(testo : String, azione : Runnable) : void
+    # mostraElenco(titolo : String, righe : List<String>) : void
+    # messaggio(testo : String) : void
+    # chiediDati(titolo : String, etichette : String[], campi : JComponent[]) : boolean
+    # creaMenu(voci : List<String>) : JComboBox<String>
+    - logout() : void
+  }
+
+  class FinestraAmministratore {
+    + FinestraAmministratore(controller : Controller, home : Home)
+    - nuovoPaziente() : void
+    - modificaPaziente() : void
+    - nuovoRicovero() : void
+    - modificaRicovero() : void
+    - dimettiPaziente() : void
+    - lettiDisponibili() : void
+    - dimissioniPreviste() : void
+    - assegnaTurno() : void
+  }
+
+  class FinestraMedico {
+    + FinestraMedico(controller : Controller, home : Home)
+    - agendaGiornaliera() : void
+    - agendaSettimanale() : void
+    - nuovaPrestazione() : void
+    - inserisciEsito() : void
+  }
+}
+
+package controller {
+  class Controller {
+    + Controller()
+    + login(login : String, password : String) : boolean
+    + logout() : void
+    + isAmministratore() : boolean
+    + isMedico() : boolean
+    + getLoginUtenteCorrente() : String
+    + getReparti() : List<String>
+    + getLetti() : List<String>
+    + getPazienti() : List<String>
+    + aggiungiPaziente(cf : String, nome : String, cognome : String) : void
+    + modificaPaziente(indice : int, nome : String, cognome : String) : void
+    + getRicoveri() : List<String>
+    + registraRicovero(indicePaziente : int, letto : String, inizio : String, prevista : String) : void
+    + modificaRicovero(indice : int, letto : String, inizio : String, prevista : String) : void
+    + dimettiPaziente(indice : int, dimissione : String) : void
+    + getLettiDisponibili(reparto : String, istante : String) : List<String>
+    + getPazientiInDimissione(data : String) : List<String>
+    + getMedici() : List<String>
+    + aggiungiTurno(indiceMedico : int, giorno : String, inizio : String, fine : String) : void
+    + getTurniMedicoCorrente() : List<String>
+    + getRicoveriInCorso() : List<String>
+    + registraPrestazione(indiceRicovero : int, tipo : String, inizio : String, fine : String) : void
+    + getPrestazioniMedicoCorrente() : List<String>
+    + modificaEsito(indice : int, esito : String) : void
+    + getAgendaGiornaliera(data : String) : List<String>
+    + getAgendaSettimanale(data : String) : List<String>
+    - caricaDatiIniziali() : void
+  }
+}
+
+package model {
+  class Ospedale {
+    - nome : String
+    + autentica(login : String, password : String) : Utente
+    + aggiungiReparto(r : Reparto) : void
+    + aggiungiStanza(r : Reparto, s : Stanza) : void
+    + aggiungiLetto(l : Letto) : void
+    + aggiungiAmministratore(a : Amministratore) : void
+    + aggiungiMedico(r : Reparto, m : Medico) : void
+    + aggiungiPaziente(p : Paziente) : void
+    + aggiungiTurno(t : Turno) : void
+    + registraRicovero(r : Ricovero) : void
+    + modificaRicovero(r : Ricovero, l : Letto, inizio, prevista, effettiva) : void
+    + dimettiPaziente(r : Ricovero, effettiva : LocalDateTime) : void
+    + registraPrestazione(p : Prestazione) : void
+    + modificaEsito(m : Medico, p : Prestazione, esito : String) : void
+    + getLettiDisponibili(r : Reparto, istante : LocalDateTime) : List<Letto>
+    + getPazientiInDimissione(data : LocalDate) : List<Paziente>
+    + getAgendaGiornaliera(m : Medico, giorno : LocalDate) : List<Prestazione>
+    + getAgendaSettimanale(m : Medico, giorno : LocalDate) : List<Prestazione>
+  }
+
+  class Utente {
+    - login : String
+    - password : String
+    + login(login : String, password : String) : boolean
+  }
+  class Amministratore
+  class Medico {
+    - matricola : String
+  }
+  class Reparto {
+    - nome : String
+  }
+  class Stanza {
+    - numeroStanza : int
+  }
+  class Letto {
+    - codiceLetto : String
+  }
+  class Paziente {
+    - codiceFiscale : String
+    - nome : String
+    - cognome : String
+    + modificaAnagrafica(nome : String, cognome : String) : void
+  }
+  class Ricovero {
+    - dataOraInizio : LocalDateTime
+    - dataOraDimissionePrevista : LocalDateTime
+    - dataOraDimissioneEffettiva : LocalDateTime
+    + getDataOraFine() : LocalDateTime
+    + eInCorso(istante : LocalDateTime) : boolean
+  }
+  class Prestazione {
+    - tipo : String
+    - dataOraInizio : LocalDateTime
+    - dataOraFine : LocalDateTime
+    - esito : String
+  }
+  class Turno {
+    - giornoSettimana : DayOfWeek
+    - oraInizio : LocalTime
+    - oraFine : LocalTime
+    + contiene(inizio, fine) : boolean
+    + siSovrappone(altro : Turno) : boolean
+  }
+}
+
+Finestra <|-- FinestraAmministratore
+Finestra <|-- FinestraMedico
+Home --> "1" Controller : controller
+Finestra --> "1" Controller : controller
+Finestra --> "1" Home : home
+Home ..> FinestraAmministratore : <<create>>
+Home ..> FinestraMedico : <<create>>
+
+Controller --> "1" Ospedale : ospedale
+Controller --> "0..1" Utente : utenteCorrente
+
+Utente <|-- Amministratore
+Utente <|-- Medico
+Ospedale "1" o-- "0..*" Reparto : reparti
+Ospedale "1" o-- "0..*" Utente : utenti
+Ospedale "1" o-- "0..*" Paziente : pazienti
+Ospedale "1" o-- "0..*" Ricovero : ricoveri
+Reparto "1" *-- "0..*" Stanza : stanze
+Stanza "1" *-- "0..*" Letto : letti
+Reparto "1" -- "0..*" Medico : afferisce
+Medico "1" -- "0..*" Turno : turni
+Medico "1" -- "0..*" Prestazione : esegue
+Paziente "1" -- "0..*" Ricovero
+Letto "1" -- "0..*" Ricovero
+Ricovero "1" -- "0..*" Prestazione
+@enduml
