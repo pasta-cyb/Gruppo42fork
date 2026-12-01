@@ -7,19 +7,38 @@ import javax.swing.JComponent;
 import javax.swing.JTextField;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public class FinestraMedico extends Finestra {
 
     public FinestraMedico(Controller controller, Home home) {
         super("Medico", controller, home);
 
-        aggiungiPulsante("I miei turni", () -> mostraElenco("Turni", controller.getTurniMedicoCorrente()));
-        aggiungiPulsante("Agenda giornaliera", this::agendaGiornaliera);
-        aggiungiPulsante("Agenda settimanale", this::agendaSettimanale);
-        aggiungiPulsante("Le mie prestazioni", () -> mostraElenco("Prestazioni",
-                controller.getPrestazioniMedicoCorrente()));
-        aggiungiPulsante("Nuova prestazione", this::nuovaPrestazione);
-        aggiungiPulsante("Inserisci esito", this::inserisciEsito);
+        aggiungiPulsante("I miei turni", "turni");
+        aggiungiPulsante("Agenda giornaliera", "agendaGiornaliera");
+        aggiungiPulsante("Agenda settimanale", "agendaSettimanale");
+        aggiungiPulsante("Le mie prestazioni", "prestazioni");
+        aggiungiPulsante("Nuova prestazione", "nuovaPrestazione");
+        aggiungiPulsante("Inserisci / modifica esito", "inserisciEsito");
+        mostraElenco("I miei turni", controller.getTurniMedicoCorrente());
+    }
+
+    @Override
+    protected void eseguiComando(String comando) {
+        if ("turni".equals(comando)) {
+            mostraElenco("Turni", controller.getTurniMedicoCorrente());
+        } else if ("agendaGiornaliera".equals(comando)) {
+            agendaGiornaliera();
+        } else if ("agendaSettimanale".equals(comando)) {
+            agendaSettimanale();
+        } else if ("prestazioni".equals(comando)) {
+            mostraElenco("Prestazioni", controller.getPrestazioniMedicoCorrente());
+        } else if ("nuovaPrestazione".equals(comando)) {
+            nuovaPrestazione();
+        } else if ("inserisciEsito".equals(comando)) {
+            inserisciEsito();
+        }
     }
 
     private void agendaGiornaliera() {
@@ -43,7 +62,7 @@ public class FinestraMedico extends Finestra {
         JComboBox<String> tipo = new JComboBox<>(new String[]{"visita", "intervento"});
         JTextField inizio = new JTextField(oggi() + " 09:00", 16);
         JTextField fine = new JTextField(oggi() + " 10:00", 16);
-        if (chiediDati("Nuova prestazione", new String[]{"Ricovero:", "Tipo:",
+        if (chiediDati("Nuova prestazione", new String[]{"Ricovero aperto o programmato:", "Tipo:",
             "Inizio (gg/mm/aaaa hh:mm):", "Fine (gg/mm/aaaa hh:mm):"},
                 new JComponent[]{ricovero, tipo, inizio, fine})) {
             controller.registraPrestazione(ricovero.getSelectedIndex(), (String) tipo.getSelectedItem(),
@@ -53,9 +72,15 @@ public class FinestraMedico extends Finestra {
     }
 
     private void inserisciEsito() {
-        JComboBox<String> prestazione = creaMenu(controller.getPrestazioniMedicoCorrente());
-        JTextField esito = new JTextField(25);
-        if (chiediDati("Inserisci esito", new String[]{"Prestazione:", "Esito:"},
+        final JComboBox<String> prestazione = creaMenu(controller.getPrestazioniMedicoCorrente());
+        final JTextField esito = new JTextField(controller.getEsitoPrestazione(0), 35);
+        prestazione.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                esito.setText(controller.getEsitoPrestazione(prestazione.getSelectedIndex()));
+            }
+        });
+        if (chiediDati("Inserisci / modifica esito", new String[]{"Prestazione:", "Esito:"},
                 new JComponent[]{prestazione, esito})) {
             controller.modificaEsito(prestazione.getSelectedIndex(), esito.getText());
             mostraElenco("Prestazioni", controller.getPrestazioniMedicoCorrente());

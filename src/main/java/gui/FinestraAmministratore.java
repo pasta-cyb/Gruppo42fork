@@ -7,25 +7,55 @@ import javax.swing.JComponent;
 import javax.swing.JTextField;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public class FinestraAmministratore extends Finestra {
-    private static final String[] GIORNI = {"MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY",
-        "FRIDAY", "SATURDAY", "SUNDAY"};
+    private static final String[] GIORNI = {"Lunedì", "Martedì", "Mercoledì", "Giovedì",
+        "Venerdì", "Sabato", "Domenica"};
 
     public FinestraAmministratore(Controller controller, Home home) {
         super("Amministratore", controller, home);
 
-        aggiungiPulsante("Elenco pazienti", () -> mostraElenco("Pazienti", controller.getPazienti()));
-        aggiungiPulsante("Nuovo paziente", this::nuovoPaziente);
-        aggiungiPulsante("Modifica paziente", this::modificaPaziente);
-        aggiungiPulsante("Elenco ricoveri", () -> mostraElenco("Ricoveri", controller.getRicoveri()));
-        aggiungiPulsante("Nuovo ricovero", this::nuovoRicovero);
-        aggiungiPulsante("Modifica ricovero", this::modificaRicovero);
-        aggiungiPulsante("Dimetti paziente", this::dimettiPaziente);
-        aggiungiPulsante("Letti disponibili", this::lettiDisponibili);
-        aggiungiPulsante("Dimissioni previste", this::dimissioniPreviste);
-        aggiungiPulsante("Elenco medici", () -> mostraElenco("Medici", controller.getMedici()));
-        aggiungiPulsante("Assegna turno", this::assegnaTurno);
+        aggiungiPulsante("Elenco pazienti", "pazienti");
+        aggiungiPulsante("Nuovo paziente", "nuovoPaziente");
+        aggiungiPulsante("Modifica paziente", "modificaPaziente");
+        aggiungiPulsante("Elenco ricoveri", "ricoveri");
+        aggiungiPulsante("Nuovo ricovero", "nuovoRicovero");
+        aggiungiPulsante("Modifica ricovero", "modificaRicovero");
+        aggiungiPulsante("Dimetti paziente", "dimettiPaziente");
+        aggiungiPulsante("Letti disponibili", "lettiDisponibili");
+        aggiungiPulsante("Dimissioni previste", "dimissioniPreviste");
+        aggiungiPulsante("Elenco medici", "medici");
+        aggiungiPulsante("Assegna turno", "assegnaTurno");
+        mostraElenco("Pazienti", controller.getPazienti());
+    }
+
+    @Override
+    protected void eseguiComando(String comando) {
+        if ("pazienti".equals(comando)) {
+            mostraElenco("Pazienti", controller.getPazienti());
+        } else if ("nuovoPaziente".equals(comando)) {
+            nuovoPaziente();
+        } else if ("modificaPaziente".equals(comando)) {
+            modificaPaziente();
+        } else if ("ricoveri".equals(comando)) {
+            mostraElenco("Ricoveri", controller.getRicoveri());
+        } else if ("nuovoRicovero".equals(comando)) {
+            nuovoRicovero();
+        } else if ("modificaRicovero".equals(comando)) {
+            modificaRicovero();
+        } else if ("dimettiPaziente".equals(comando)) {
+            dimettiPaziente();
+        } else if ("lettiDisponibili".equals(comando)) {
+            lettiDisponibili();
+        } else if ("dimissioniPreviste".equals(comando)) {
+            dimissioniPreviste();
+        } else if ("medici".equals(comando)) {
+            mostraElenco("Medici", controller.getMedici());
+        } else if ("assegnaTurno".equals(comando)) {
+            assegnaTurno();
+        }
     }
 
     private void nuovoPaziente() {
@@ -40,9 +70,18 @@ public class FinestraAmministratore extends Finestra {
     }
 
     private void modificaPaziente() {
-        JComboBox<String> paziente = creaMenu(controller.getPazienti());
-        JTextField nome = new JTextField(16);
-        JTextField cognome = new JTextField(16);
+        final JComboBox<String> paziente = creaMenu(controller.getPazienti());
+        String[] dati = controller.getDatiPaziente(0);
+        final JTextField nome = new JTextField(dati[1], 16);
+        final JTextField cognome = new JTextField(dati[2], 16);
+        paziente.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String[] selezionato = controller.getDatiPaziente(paziente.getSelectedIndex());
+                nome.setText(selezionato[1]);
+                cognome.setText(selezionato[2]);
+            }
+        });
         if (chiediDati("Modifica paziente", new String[]{"Paziente:", "Nuovo nome:", "Nuovo cognome:"},
                 new JComponent[]{paziente, nome, cognome})) {
             controller.modificaPaziente(paziente.getSelectedIndex(), nome.getText(), cognome.getText());
@@ -65,15 +104,28 @@ public class FinestraAmministratore extends Finestra {
     }
 
     private void modificaRicovero() {
-        JComboBox<String> ricovero = creaMenu(controller.getRicoveri());
-        JComboBox<String> letto = creaMenu(controller.getLetti());
-        JTextField inizio = new JTextField(16);
-        JTextField prevista = new JTextField(16);
+        final JComboBox<String> ricovero = creaMenu(controller.getRicoveri());
+        final JComboBox<String> letto = creaMenu(controller.getLetti());
+        String[] dati = controller.getDatiRicovero(0);
+        letto.setSelectedItem(dati[0]);
+        final JTextField inizio = new JTextField(dati[1], 16);
+        final JTextField prevista = new JTextField(dati[2], 16);
+        final JTextField effettiva = new JTextField(dati[3], 16);
+        ricovero.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String[] selezionato = controller.getDatiRicovero(ricovero.getSelectedIndex());
+                letto.setSelectedItem(selezionato[0]);
+                inizio.setText(selezionato[1]);
+                prevista.setText(selezionato[2]);
+                effettiva.setText(selezionato[3]);
+            }
+        });
         if (chiediDati("Modifica ricovero", new String[]{"Ricovero:", "Letto:",
-            "Ingresso (gg/mm/aaaa hh:mm):", "Dimissione prevista:"},
-                new JComponent[]{ricovero, letto, inizio, prevista})) {
+            "Ingresso (gg/mm/aaaa hh:mm):", "Dimissione prevista:", "Dimissione effettiva (facoltativa):"},
+                new JComponent[]{ricovero, letto, inizio, prevista, effettiva})) {
             controller.modificaRicovero(ricovero.getSelectedIndex(), (String) letto.getSelectedItem(),
-                    inizio.getText(), prevista.getText());
+                    inizio.getText(), prevista.getText(), effettiva.getText());
             mostraElenco("Ricoveri", controller.getRicoveri());
         }
     }

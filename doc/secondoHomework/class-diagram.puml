@@ -1,177 +1,244 @@
 @startuml
+!pragma layout smetana
+title Homework 2 - Class diagram di dettaglio
+top to bottom direction
+skinparam backgroundColor white
 skinparam classAttributeIconSize 0
-skinparam linetype ortho
+skinparam shadowing false
+skinparam classFontSize 12
+skinparam classAttributeFontSize 11
+skinparam packageStyle rectangle
+skinparam classBackgroundColor #FAFAFA
+skinparam classBorderColor #344054
+skinparam packageBorderColor #7A8696
 hide empty members
-
-package gui {
+package gui #EDF4FA {
   class Home {
-    - frame : JFrame
-    - campoLogin : JTextField
-    - campoPassword : JPasswordField
-    + Home(controller : Controller)
-    + mostra() : void
-    - accedi() : void
-    + {static} main(args : String[]) : void
+    - frame: JFrame
+    - pannello: JPanel
+    - campoLogin: JTextField
+    - campoPassword: JPasswordField
+    - bottoneAccedi: JButton
+    --
+    + Home(controller: Controller)
+    + mostra(): void
+    - accedi(): void
+    + {static} main(args: String[]): void
   }
-
   abstract class Finestra {
-    # frame : JFrame
-    - pannelloPulsanti : JPanel
-    - areaRisultati : JTextArea
-    # Finestra(titolo : String, controller : Controller, home : Home)
-    + mostra() : void
-    # aggiungiPulsante(testo : String, azione : Runnable) : void
-    # mostraElenco(titolo : String, righe : List<String>) : void
-    # messaggio(testo : String) : void
-    # chiediDati(titolo : String, etichette : String[], campi : JComponent[]) : boolean
-    # creaMenu(voci : List<String>) : JComboBox<String>
-    - logout() : void
+    # frame: JFrame
+    - pannello: JPanel
+    - pannelloPulsanti: JPanel
+    - titoloRisultati: JLabel
+    - areaRisultati: JTextArea
+    - scorrimentoRisultati: JScrollPane
+    - tabellaLetti: JTable
+    - timerLetti: Timer
+    - repartoVisualizzato: String
+    - pulsantiComuniAggiunti: boolean
+    --
+    # Finestra(titolo: String, controller: Controller, home: Home)
+    + mostra(): void
+    # aggiungiPulsante(testo: String, comando: String): void
+    # {abstract} eseguiComando(comando: String): void
+    # mostraElenco(titolo: String, righe: List<String>): void
+    # messaggio(testo: String): void
+    # chiediDati(titolo: String, etichette: String[], campi: JComponent[]): boolean
+    # creaMenu(voci: List<String>): JComboBox<String>
+    - situazioneLetti(): void
+    - aggiornaLetti(): void
+    - logout(): void
   }
-
   class FinestraAmministratore {
-    + FinestraAmministratore(controller : Controller, home : Home)
-    - nuovoPaziente() : void
-    - modificaPaziente() : void
-    - nuovoRicovero() : void
-    - modificaRicovero() : void
-    - dimettiPaziente() : void
-    - lettiDisponibili() : void
-    - dimissioniPreviste() : void
-    - assegnaTurno() : void
+    + FinestraAmministratore(controller: Controller, home: Home)
+    # eseguiComando(comando: String): void
+    - nuovoPaziente(): void
+    - modificaPaziente(): void
+    - nuovoRicovero(): void
+    - modificaRicovero(): void
+    - dimettiPaziente(): void
+    - lettiDisponibili(): void
+    - dimissioniPreviste(): void
+    - assegnaTurno(): void
+    - adesso(): String
+    - oggi(): String
   }
-
   class FinestraMedico {
-    + FinestraMedico(controller : Controller, home : Home)
-    - agendaGiornaliera() : void
-    - agendaSettimanale() : void
-    - nuovaPrestazione() : void
-    - inserisciEsito() : void
+    + FinestraMedico(controller: Controller, home: Home)
+    # eseguiComando(comando: String): void
+    - agendaGiornaliera(): void
+    - agendaSettimanale(): void
+    - nuovaPrestazione(): void
+    - inserisciEsito(): void
+    - oggi(): String
+  }
+  class ModuloDati {
+    - pannello: JPanel
+    - pannelloCampi: JPanel
+    --
+    + ModuloDati(etichette: String[], campi: JComponent[])
+    + getPannello(): JPanel
   }
 }
-
-package controller {
+package controller #F6F2E8 {
   class Controller {
     + Controller()
-    + login(login : String, password : String) : boolean
-    + logout() : void
-    + isAmministratore() : boolean
-    + isMedico() : boolean
-    + getLoginUtenteCorrente() : String
-    + getReparti() : List<String>
-    + getLetti() : List<String>
-    + getPazienti() : List<String>
-    + aggiungiPaziente(cf : String, nome : String, cognome : String) : void
-    + modificaPaziente(indice : int, nome : String, cognome : String) : void
-    + getRicoveri() : List<String>
-    + registraRicovero(indicePaziente : int, letto : String, inizio : String, prevista : String) : void
-    + modificaRicovero(indice : int, letto : String, inizio : String, prevista : String) : void
-    + dimettiPaziente(indice : int, dimissione : String) : void
-    + getLettiDisponibili(reparto : String, istante : String) : List<String>
-    + getPazientiInDimissione(data : String) : List<String>
-    + getMedici() : List<String>
-    + aggiungiTurno(indiceMedico : int, giorno : String, inizio : String, fine : String) : void
-    + getTurniMedicoCorrente() : List<String>
-    + getRicoveriInCorso() : List<String>
-    + registraPrestazione(indiceRicovero : int, tipo : String, inizio : String, fine : String) : void
-    + getPrestazioniMedicoCorrente() : List<String>
-    + modificaEsito(indice : int, esito : String) : void
-    + getAgendaGiornaliera(data : String) : List<String>
-    + getAgendaSettimanale(data : String) : List<String>
-    - caricaDatiIniziali() : void
+    + login(login: String, password: String): boolean
+    + logout(): void
+    + isAmministratore(): boolean
+    + isMedico(): boolean
+    + getLoginUtenteCorrente(): String
+    + getReparti(): List<String>
+    + getLetti(): List<String>
+    + getPazienti(): List<String>
+    + aggiungiPaziente(codiceFiscale: String, nome: String, cognome: String): void
+    + modificaPaziente(indicePaziente: int, nome: String, cognome: String): void
+    + getDatiPaziente(indicePaziente: int): String[]
+    + getRicoveri(): List<String>
+    + registraRicovero(indicePaziente: int, codiceLetto: String, inizio: String, prevista: String): void
+    + modificaRicovero(indiceRicovero: int, codiceLetto: String, inizio: String, prevista: String): void
+    + modificaRicovero(indiceRicovero: int, codiceLetto: String, inizio: String, prevista: String, effettiva: String): void
+    + getDatiRicovero(indiceRicovero: int): String[]
+    + dimettiPaziente(indiceRicovero: int, dimissione: String): void
+    + getLettiDisponibili(nomeReparto: String, istante: String): List<String>
+    + getPazientiInDimissione(data: String): List<String>
+    + getMedici(): List<String>
+    + aggiungiTurno(indiceMedico: int, giorno: String, oraInizio: String, oraFine: String): void
+    + getSituazioneLetti(nomeReparto: String): List<String[]>
+    + getTurniMedicoCorrente(): List<String>
+    + getRicoveriInCorso(): List<String>
+    + registraPrestazione(indiceRicovero: int, tipo: String, inizio: String, fine: String): void
+    + getPrestazioniMedicoCorrente(): List<String>
+    + modificaEsito(indicePrestazione: int, esito: String): void
+    + getEsitoPrestazione(indicePrestazione: int): String
+    + getAgendaGiornaliera(data: String): List<String>
+    + getAgendaSettimanale(data: String): List<String>
   }
 }
-
-package model {
+package model #EFF5EF {
   class Ospedale {
-    - nome : String
-    + autentica(login : String, password : String) : Utente
-    + aggiungiReparto(r : Reparto) : void
-    + aggiungiStanza(r : Reparto, s : Stanza) : void
-    + aggiungiLetto(l : Letto) : void
-    + aggiungiAmministratore(a : Amministratore) : void
-    + aggiungiMedico(r : Reparto, m : Medico) : void
-    + aggiungiPaziente(p : Paziente) : void
-    + aggiungiTurno(t : Turno) : void
-    + registraRicovero(r : Ricovero) : void
-    + modificaRicovero(r : Ricovero, l : Letto, inizio, prevista, effettiva) : void
-    + dimettiPaziente(r : Ricovero, effettiva : LocalDateTime) : void
-    + registraPrestazione(p : Prestazione) : void
-    + modificaEsito(m : Medico, p : Prestazione, esito : String) : void
-    + getLettiDisponibili(r : Reparto, istante : LocalDateTime) : List<Letto>
-    + getPazientiInDimissione(data : LocalDate) : List<Paziente>
-    + getAgendaGiornaliera(m : Medico, giorno : LocalDate) : List<Prestazione>
-    + getAgendaSettimanale(m : Medico, giorno : LocalDate) : List<Prestazione>
+    - nome: String
+    --
+    + Ospedale(nome: String)
+    + aggiungiReparto(reparto: Reparto): void
+    + aggiungiStanza(reparto: Reparto, stanza: Stanza): void
+    + aggiungiLetto(letto: Letto): void
+    + aggiungiAmministratore(amministratore: Amministratore): void
+    + aggiungiMedico(reparto: Reparto, medico: Medico): void
+    + aggiungiPaziente(paziente: Paziente): void
+    + autentica(login: String, password: String): Utente
+    + aggiungiTurno(turno: Turno): void
+    + registraRicovero(ricovero: Ricovero): void
+    + modificaRicovero(ricovero: Ricovero, letto: Letto, inizio: LocalDateTime, prevista: LocalDateTime, effettiva: LocalDateTime): void
+    + dimettiPaziente(ricovero: Ricovero, effettiva: LocalDateTime): void
+    + registraPrestazione(prestazione: Prestazione): void
+    + modificaOrarioPrestazione(prestazione: Prestazione, inizio: LocalDateTime, fine: LocalDateTime): void
+    + modificaEsito(medico: Medico, prestazione: Prestazione, esito: String): void
+    + getLettiDisponibili(reparto: Reparto, istante: LocalDateTime): List<Letto>
+    + lettoOccupato(letto: Letto, istante: LocalDateTime): boolean
+    + getDimissioniPreviste(data: LocalDate): List<Ricovero>
+    + getPazientiInDimissione(data: LocalDate): List<Paziente>
+    + getPazientiInDimissioneOggi(): List<Paziente>
+    + getAgendaGiornaliera(medico: Medico, giorno: LocalDate): List<Prestazione>
+    + getAgendaSettimanale(medico: Medico, giorno: LocalDate): List<Prestazione>
   }
-
   class Utente {
-    - login : String
-    - password : String
-    + login(login : String, password : String) : boolean
+    - login: String
+    - password: String
+    --
+    + Utente(login: String, password: String)
+    + login(login: String, password: String): boolean
   }
-  class Amministratore
+  class Amministratore {
+    + Amministratore(login: String, password: String)
+  }
   class Medico {
-    - matricola : String
+    - matricola: String
+    --
+    + Medico(login: String, password: String)
+    + Medico(login: String, password: String, matricola: String)
   }
   class Reparto {
-    - nome : String
+    - nome: String
+    --
+    + Reparto(nome: String)
   }
   class Stanza {
-    - numeroStanza : int
+    - numeroStanza: int
+    --
+    + Stanza(numeroStanza: int)
   }
   class Letto {
-    - codiceLetto : String
+    - codiceLetto: String
+    --
+    + Letto(codiceLetto: String, stanza: Stanza)
   }
   class Paziente {
-    - codiceFiscale : String
-    - nome : String
-    - cognome : String
-    + modificaAnagrafica(nome : String, cognome : String) : void
+    - codiceFiscale: String
+    - nome: String
+    - cognome: String
+    --
+    + Paziente(codiceFiscale: String, nome: String, cognome: String)
+    + modificaAnagrafica(nome: String, cognome: String): void
   }
   class Ricovero {
-    - dataOraInizio : LocalDateTime
-    - dataOraDimissionePrevista : LocalDateTime
-    - dataOraDimissioneEffettiva : LocalDateTime
-    + getDataOraFine() : LocalDateTime
-    + eInCorso(istante : LocalDateTime) : boolean
-  }
-  class Prestazione {
-    - tipo : String
-    - dataOraInizio : LocalDateTime
-    - dataOraFine : LocalDateTime
-    - esito : String
+    - dataOraInizio: LocalDateTime
+    - dataOraDimissionePrevista: LocalDateTime
+    - dataOraDimissioneEffettiva: LocalDateTime
+    --
+    + Ricovero(paziente: Paziente, letto: Letto, dataOraInizio: LocalDateTime, dataOraDimissionePrevista: LocalDateTime)
+    + getDataOraFine(): LocalDateTime
+    + eInCorso(istante: LocalDateTime): boolean
   }
   class Turno {
-    - giornoSettimana : DayOfWeek
-    - oraInizio : LocalTime
-    - oraFine : LocalTime
-    + contiene(inizio, fine) : boolean
-    + siSovrappone(altro : Turno) : boolean
+    - giornoSettimana: DayOfWeek
+    - oraInizio: LocalTime
+    - oraFine: LocalTime
+    --
+    + Turno(giornoSettimana: DayOfWeek, oraInizio: LocalTime, oraFine: LocalTime, medico: Medico)
+    + contiene(inizio: LocalDateTime, fine: LocalDateTime): boolean
+    + siSovrappone(altro: Turno): boolean
+  }
+  class Prestazione {
+    - tipo: String
+    - dataOraInizio: LocalDateTime
+    - dataOraFine: LocalDateTime
+    - esito: String
+    --
+    + Prestazione(tipo: String, dataOraInizio: LocalDateTime, dataOraFine: LocalDateTime, medico: Medico, ricovero: Ricovero)
+  }
+  class TestModel <<prova>> {
+    + TestModel()
+    + {static} main(args: String[]): void
   }
 }
-
 Finestra <|-- FinestraAmministratore
 Finestra <|-- FinestraMedico
 Home --> "1" Controller : controller
 Finestra --> "1" Controller : controller
 Finestra --> "1" Home : home
-Home ..> FinestraAmministratore : <<create>>
-Home ..> FinestraMedico : <<create>>
-
+Home ..> FinestraAmministratore : crea
+Home ..> FinestraMedico : crea
+Finestra ..> ModuloDati : crea
 Controller --> "1" Ospedale : ospedale
 Controller --> "0..1" Utente : utenteCorrente
-
 Utente <|-- Amministratore
 Utente <|-- Medico
-Ospedale "1" o-- "0..*" Reparto : reparti
+Ospedale "1" *-- "0..*" Reparto : reparti
 Ospedale "1" o-- "0..*" Utente : utenti
 Ospedale "1" o-- "0..*" Paziente : pazienti
 Ospedale "1" o-- "0..*" Ricovero : ricoveri
 Reparto "1" *-- "0..*" Stanza : stanze
 Stanza "1" *-- "0..*" Letto : letti
-Reparto "1" -- "0..*" Medico : afferisce
+Reparto "1" -- "0..*" Medico : medici
 Medico "1" -- "0..*" Turno : turni
-Medico "1" -- "0..*" Prestazione : esegue
-Paziente "1" -- "0..*" Ricovero
-Letto "1" -- "0..*" Ricovero
-Ricovero "1" -- "0..*" Prestazione
+Medico "1" -- "0..*" Prestazione : prestazioni
+Paziente "1" -- "0..*" Ricovero : ricoveri
+Letto "1" -- "0..*" Ricovero : ricoveri
+Ricovero "1" -- "0..*" Prestazione : prestazioni
+TestModel ..> Ospedale : prova
+legend bottom
+Attributi associativi rappresentati dai collegamenti.
+Getter semplici e metodi di inizializzazione dei form omessi.
+endlegend
 @enduml

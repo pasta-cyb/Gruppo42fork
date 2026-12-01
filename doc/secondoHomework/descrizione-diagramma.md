@@ -1,36 +1,64 @@
-# Descrizione del class diagram
+# Descrizione del diagramma
 
-In questo secondo homework al modello del primo homework sono state aggiunte l'interfaccia grafica (package `gui`) e il controller (package `controller`). L'architettura segue lo schema Boundary - Control - Entity: la GUI comunica solo con il `Controller` e il `Controller` è l'unica classe che usa le classi del `model`. I dati restano in memoria; il database sarà aggiunto nella consegna successiva.
+Il diagramma comprende le classi dei package `gui`, `controller` e `model`.
+La GUI passa le richieste al `Controller`, che recupera gli oggetti e usa le operazioni del modello.
+I dati sono conservati in memoria dalla classe `Ospedale`.
 
-## Package gui
+## Interfaccia grafica
 
-`Home` è la finestra di login e contiene il `main` dell'applicazione. Crea il `Controller` e, dopo l'autenticazione, apre la finestra adatta al ruolo dell'utente.
+`Home` contiene il login e il `main` del programma. Dopo l'accesso apre la finestra corrispondente
+al ruolo dell'utente. Il Controller è lo stesso per tutta l'esecuzione: un logout cambia l'utente,
+ma non cancella i dati inseriti.
 
-`Finestra` è una classe astratta con la parte comune alle due finestre principali: una colonna di pulsanti a sinistra, un'area di testo dove vengono mostrati gli elenchi e il pulsante di logout. Contiene anche il metodo `chiediDati`, che mostra un piccolo modulo con etichette e campi dentro una finestra di dialogo. Gli errori segnalati dal modello con `IllegalArgumentException` vengono mostrati all'utente in un messaggio.
+`Finestra` è la classe astratta con le parti comuni: pulsanti, area degli elenchi, messaggi di errore
+e logout. La finestra dell'amministratore e quella del medico la estendono e gestiscono i propri
+pulsanti nel metodo `eseguiComando`.
 
-`FinestraAmministratore` permette di gestire i pazienti (inserimento e modifica), i ricoveri (inserimento, modifica e dimissione), di cercare i letti disponibili in un reparto, di vedere i pazienti con dimissione prevista in una data e di assegnare i turni ai medici.
+`FinestraAmministratore` contiene le operazioni su pazienti, ricoveri, dimissioni e turni.
+Quando si sceglie un paziente o un ricovero da modificare, i campi vengono riempiti con i dati
+attuali. Il codice fiscale del paziente non si modifica.
 
-`FinestraMedico` permette di consultare i propri turni e l'agenda giornaliera o settimanale, di registrare una prestazione su un ricovero in corso e di inserire o modificare l'esito di una prestazione.
+`FinestraMedico` mostra i turni e l'agenda del medico collegato. Permette di registrare una visita
+o un intervento e di aggiornare l'esito di una prestazione. Nell'elenco degli esiti compaiono
+soltanto le prestazioni del medico che ha effettuato l'accesso.
 
-L'interfaccia è volutamente semplice e realizzata con componenti Swing standard.
+`ModuloDati` prepara i moduli usati nelle finestre di dialogo. Riceve le etichette e i componenti
+Swing, senza conoscere le classi del modello. I tre file `.form` sono associati a `Home`, `Finestra`
+e `ModuloDati`; i pulsanti dei due ruoli e i campi dei singoli moduli vengono aggiunti a questi pannelli.
 
-## Package controller
+La tabella dei letti è nella classe `Finestra`, quindi è disponibile per entrambi i ruoli.
+Il Controller fornisce codice, stanza e stato del letto. Un renderer colora in rosso il codice
+quando lo stato è Occupato. Un `Timer` Swing aggiorna la tabella ogni tre secondi e si ferma
+quando si passa a un altro elenco o si esce dalla finestra.
 
-`Controller` conserva l'`Ospedale` e l'utente che ha effettuato l'accesso (`utenteCorrente`). Le sue operazioni ricevono e restituiscono solo tipi semplici (`String`, `int`, `List<String>`), in modo che la GUI non dipenda dalle classi del modello. Il controller si occupa di:
+## Controller
 
-- convertire le date e le ore inserite come testo;
-- ritrovare gli oggetti del modello a partire dal codice (per esempio il codice del letto o il nome del reparto) oppure dalla posizione nell'elenco mostrato nella GUI;
-- controllare che l'operazione sia consentita all'utente corrente (amministratore o medico);
-- trasformare gli oggetti del modello in righe di testo da mostrare.
+Nel package `controller` è presente soltanto la classe `Controller`. Questa mantiene i riferimenti
+all'ospedale e all'utente corrente. L'utente corrente può essere assente prima dell'accesso
+e dopo il logout, perciò l'associazione ha molteplicità 0..1.
 
-Tutti i controlli sui dati restano nel modello, come descritto nel primo homework. Nel costruttore il controller carica alcuni dati iniziali (reparti, stanze, letti, utenti, turni e ricoveri) per poter provare l'applicazione.
+I metodi ricevono stringhe, indici ed altri tipi semplici. Gli oggetti del modello non vengono
+passati alla GUI: gli elenchi sono restituiti come `List<String>` e i dati per riempire i campi
+come array di stringhe. Per la tabella dei letti viene usata una lista di array.
 
-## Package model
+Il Controller controlla anche il ruolo dell'utente. Le operazioni di amministrazione richiedono
+un amministratore, mentre agenda, prestazioni ed esiti fanno riferimento al medico corrente.
+Le date inserite vengono convertite controllando che siano valide: per esempio, il 31 febbraio
+viene rifiutato. Un errore viene mostrato nella GUI tramite un messaggio.
 
-Il modello è quello del primo homework. Nel diagramma sono riportati gli attributi e i metodi principali usati dal controller. `Ospedale` resta la classe che raccoglie i dati ed esegue i controlli che riguardano più oggetti.
+Gli indici si riferiscono agli elenchi mostrati nei menu. Per i letti viene invece usato il codice,
+mentre per il reparto si usa il nome. Nel costruttore sono caricati alcuni dati di esempio.
 
-## Relazioni tra i package
+## Modello
 
-- `Home` e `Finestra` hanno un riferimento al `Controller`; `Home` crea `FinestraAmministratore` o `FinestraMedico` in base al ruolo.
-- `FinestraAmministratore` e `FinestraMedico` estendono `Finestra`.
-- `Controller` ha un'associazione con `Ospedale` e con l'`Utente` corrente (0..1, perché prima del login non c'è nessun utente).
+Le classi del modello mantengono i compiti del primo homework. `Ospedale` controlla la disponibilità
+dei letti e i vincoli sui ricoveri e sulle prestazioni. Questi controlli vengono eseguiti anche
+quando una richiesta arriva dal Controller.
+
+Un medico appartiene a un reparto e può avere più turni e prestazioni. Un paziente e un letto
+possono essere associati a più ricoveri nel tempo. Un ricovero può comprendere più prestazioni.
+Nel calcolo della fine del ricovero si usa la dimissione effettiva, se presente, altrimenti quella prevista.
+
+Nel diagramma i collegamenti rappresentano gli attributi che fanno riferimento ad altre classi.
+Sono omessi i getter più semplici e i metodi di inizializzazione dei form.
+`TestModel` resta come classe di prova del primo homework; l'avvio dell'applicazione avviene da `Home`.
