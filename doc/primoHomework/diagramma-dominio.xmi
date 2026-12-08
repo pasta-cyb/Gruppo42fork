@@ -1,0 +1,215 @@
+<?xml version='1.0' encoding='utf-8'?>
+<xmi:XMI xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmi:version="2.5" xmlns:uml="http://www.omg.org/spec/UML/20131001">
+  <uml:Model xmi:id="model_ospedale" name="DominioOspedale">
+    <packagedElement xmi:type="uml:DataType" xmi:id="type_String" name="String" />
+    <packagedElement xmi:type="uml:DataType" xmi:id="type_int" name="int" />
+    <packagedElement xmi:type="uml:DataType" xmi:id="type_DayOfWeek" name="DayOfWeek" />
+    <packagedElement xmi:type="uml:DataType" xmi:id="type_LocalTime" name="LocalTime" />
+    <packagedElement xmi:type="uml:DataType" xmi:id="type_LocalDateTime" name="LocalDateTime" />
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Ospedale" name="Ospedale">
+      <ownedAttribute xmi:id="Ospedale_nome" name="nome" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Ospedale_nome_upper" value="1" />
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Utente" name="Utente">
+      <ownedAttribute xmi:id="Utente_login" name="login" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Utente_login_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Utente_password" name="password" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Utente_password_upper" value="1" />
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Amministratore" name="Amministratore">
+      <generalization xmi:id="extends_Amministratore" general="class_Utente" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Medico" name="Medico">
+      <ownedAttribute xmi:id="Medico_matricola" name="matricola" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Medico_matricola_upper" value="1" />
+      </ownedAttribute>
+      <generalization xmi:id="extends_Medico" general="class_Utente" />
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Reparto" name="Reparto">
+      <ownedAttribute xmi:id="Reparto_nome" name="nome" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Reparto_nome_upper" value="1" />
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Stanza" name="Stanza">
+      <ownedAttribute xmi:id="Stanza_numeroStanza" name="numeroStanza" visibility="private" type="type_int">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Stanza_numeroStanza_upper" value="1" />
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Letto" name="Letto">
+      <ownedAttribute xmi:id="Letto_codiceLetto" name="codiceLetto" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Letto_codiceLetto_upper" value="1" />
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Paziente" name="Paziente">
+      <ownedAttribute xmi:id="Paziente_codiceFiscale" name="codiceFiscale" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Paziente_codiceFiscale_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Paziente_nome" name="nome" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Paziente_nome_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Paziente_cognome" name="cognome" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Paziente_cognome_upper" value="1" />
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Turno" name="Turno">
+      <ownedAttribute xmi:id="Turno_giornoSettimana" name="giornoSettimana" visibility="private" type="type_DayOfWeek">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Turno_giornoSettimana_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Turno_oraInizio" name="oraInizio" visibility="private" type="type_LocalTime">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Turno_oraInizio_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Turno_oraFine" name="oraFine" visibility="private" type="type_LocalTime">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Turno_oraFine_upper" value="1" />
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Ricovero" name="Ricovero">
+      <ownedAttribute xmi:id="Ricovero_dataOraInizio" name="dataOraInizio" visibility="private" type="type_LocalDateTime">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Ricovero_dataOraInizio_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Ricovero_dataOraDimissionePrevista" name="dataOraDimissionePrevista" visibility="private" type="type_LocalDateTime">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Ricovero_dataOraDimissionePrevista_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Ricovero_dataOraDimissioneEffettiva" name="dataOraDimissioneEffettiva" visibility="private" type="type_LocalDateTime">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="Ricovero_dataOraDimissioneEffettiva_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Ricovero_dataOraDimissioneEffettiva_upper" value="1" />
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Class" xmi:id="class_Prestazione" name="Prestazione">
+      <ownedAttribute xmi:id="Prestazione_tipo" name="tipo" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Prestazione_tipo_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Prestazione_dataOraInizio" name="dataOraInizio" visibility="private" type="type_LocalDateTime">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Prestazione_dataOraInizio_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Prestazione_dataOraFine" name="dataOraFine" visibility="private" type="type_LocalDateTime">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Prestazione_dataOraFine_upper" value="1" />
+      </ownedAttribute>
+      <ownedAttribute xmi:id="Prestazione_esito" name="esito" visibility="private" type="type_String">
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="Prestazione_esito_upper" value="1" />
+      </ownedAttribute>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_0" name="contiene" memberEnd="assoc_0_a assoc_0_b">
+      <ownedEnd xmi:id="assoc_0_a" type="class_Ospedale" association="assoc_0">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_0_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_0_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_0_b" type="class_Reparto" association="assoc_0" aggregation="composite">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_0_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_0_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_1" name="registra" memberEnd="assoc_1_a assoc_1_b">
+      <ownedEnd xmi:id="assoc_1_a" type="class_Ospedale" association="assoc_1">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_1_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_1_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_1_b" type="class_Utente" association="assoc_1">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_1_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_1_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_2" name="registra" memberEnd="assoc_2_a assoc_2_b">
+      <ownedEnd xmi:id="assoc_2_a" type="class_Ospedale" association="assoc_2">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_2_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_2_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_2_b" type="class_Paziente" association="assoc_2">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_2_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_2_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_3" name="conserva" memberEnd="assoc_3_a assoc_3_b">
+      <ownedEnd xmi:id="assoc_3_a" type="class_Ospedale" association="assoc_3">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_3_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_3_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_3_b" type="class_Ricovero" association="assoc_3">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_3_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_3_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_4" name="ha in organico" memberEnd="assoc_4_a assoc_4_b">
+      <ownedEnd xmi:id="assoc_4_a" type="class_Reparto" association="assoc_4">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_4_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_4_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_4_b" type="class_Medico" association="assoc_4">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_4_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_4_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_5" name="contiene" memberEnd="assoc_5_a assoc_5_b">
+      <ownedEnd xmi:id="assoc_5_a" type="class_Reparto" association="assoc_5">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_5_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_5_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_5_b" type="class_Stanza" association="assoc_5" aggregation="composite">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_5_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_5_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_6" name="contiene" memberEnd="assoc_6_a assoc_6_b">
+      <ownedEnd xmi:id="assoc_6_a" type="class_Stanza" association="assoc_6">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_6_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_6_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_6_b" type="class_Letto" association="assoc_6" aggregation="composite">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_6_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_6_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_7" name="ha ricoveri" memberEnd="assoc_7_a assoc_7_b">
+      <ownedEnd xmi:id="assoc_7_a" type="class_Paziente" association="assoc_7">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_7_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_7_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_7_b" type="class_Ricovero" association="assoc_7">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_7_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_7_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_8" name="ospita nel tempo" memberEnd="assoc_8_a assoc_8_b">
+      <ownedEnd xmi:id="assoc_8_a" type="class_Letto" association="assoc_8">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_8_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_8_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_8_b" type="class_Ricovero" association="assoc_8">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_8_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_8_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_9" name="svolge" memberEnd="assoc_9_a assoc_9_b">
+      <ownedEnd xmi:id="assoc_9_a" type="class_Medico" association="assoc_9">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_9_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_9_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_9_b" type="class_Turno" association="assoc_9">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_9_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_9_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_10" name="effettua" memberEnd="assoc_10_a assoc_10_b">
+      <ownedEnd xmi:id="assoc_10_a" type="class_Medico" association="assoc_10">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_10_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_10_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_10_b" type="class_Prestazione" association="assoc_10">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_10_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_10_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Association" xmi:id="assoc_11" name="include" memberEnd="assoc_11_a assoc_11_b">
+      <ownedEnd xmi:id="assoc_11_a" type="class_Ricovero" association="assoc_11">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_11_a_lower" value="1" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_11_a_upper" value="1" />
+      </ownedEnd>
+      <ownedEnd xmi:id="assoc_11_b" type="class_Prestazione" association="assoc_11">
+        <lowerValue xmi:type="uml:LiteralInteger" xmi:id="assoc_11_b_lower" value="0" />
+        <upperValue xmi:type="uml:LiteralUnlimitedNatural" xmi:id="assoc_11_b_upper" value="*" />
+      </ownedEnd>
+    </packagedElement>
+  </uml:Model>
+</xmi:XMI>

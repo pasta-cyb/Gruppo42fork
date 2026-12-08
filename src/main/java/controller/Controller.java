@@ -1,5 +1,11 @@
 package controller;
 
+import dao.OspedaleDAO;
+import dao.UtenteDAO;
+import postgresdao.OspedalePostgresDao;
+import postgresdao.UtentePostgresDao;
+import java.sql.SQLException;
+
 import model.Amministratore;
 import model.Letto;
 import model.Medico;
@@ -22,6 +28,7 @@ import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Gestisce le operazioni richieste dalle finestre. */
 public class Controller {
     private static final DateTimeFormatter FORMATO_DATA_ORA = DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm")
             .withResolverStyle(ResolverStyle.STRICT);
@@ -34,13 +41,42 @@ public class Controller {
 
     private Ospedale ospedale;
     private Utente utenteCorrente;
+    private OspedaleDAO ospedaleDAO;
+    private UtenteDAO utenteDAO;
 
     public Controller() {
-        ospedale = new Ospedale("Ospedale universitario");
-        caricaDatiIniziali();
+        this(true);
+    }
+
+    /** Con false usa i dati in memoria, senza salvataggi. */
+    public Controller(boolean usaDatabase) {
+        if (usaDatabase) {
+            ospedaleDAO = new OspedalePostgresDao();
+            utenteDAO = new UtentePostgresDao();
+            try {
+                ospedale = ospedaleDAO.carica();
+            } catch (SQLException e) {
+                throw new IllegalStateException("Impossibile aprire il database. Verificare database.properties "
+                        + "e l'esecuzione degli script SQL.", e);
+            }
+        } else {
+            ospedale = new Ospedale("Ospedale universitario");
+            caricaDatiIniziali();
+        }
     }
 
     public boolean login(String login, String password) {
+        utenteCorrente = null;
+        if (utenteDAO != null) {
+            try {
+                if (!utenteDAO.verificaCredenziali(login, password)) {
+                    return false;
+                }
+                ospedale = ospedaleDAO.carica();
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
         utenteCorrente = ospedale.autentica(login, password);
         return utenteCorrente != null;
     }
@@ -97,12 +133,29 @@ public class Controller {
 
     public void aggiungiPaziente(String codiceFiscale, String nome, String cognome) {
         controllaAmministratore();
-        ospedale.aggiungiPaziente(new Paziente(codiceFiscale, nome, cognome));
+        if (ospedaleDAO == null) {
+            ospedale.aggiungiPaziente(new Paziente(codiceFiscale, nome, cognome));
+        } else {
+            try {
+                aggiornaDati(ospedaleDAO.aggiungiPaziente(codiceFiscale, nome, cognome));
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
     }
 
     public void modificaPaziente(int indicePaziente, String nome, String cognome) {
         controllaAmministratore();
-        getElemento(ospedale.getPazienti(), indicePaziente).modificaAnagrafica(nome, cognome);
+        Paziente paziente = getElemento(ospedale.getPazienti(), indicePaziente);
+        if (ospedaleDAO == null) {
+            paziente.modificaAnagrafica(nome, cognome);
+        } else {
+            try {
+                aggiornaDati(ospedaleDAO.modificaPaziente(paziente.getCodiceFiscale(), nome, cognome));
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
     }
 
     public String[] getDatiPaziente(int indicePaziente) {
@@ -125,14 +178,26 @@ public class Controller {
         Paziente paziente = getElemento(ospedale.getPazienti(), indicePaziente);
         Ricovero ricovero = new Ricovero(paziente, cercaLetto(codiceLetto),
                 leggiDataOra(inizio), leggiDataOra(prevista));
-        ospedale.registraRicovero(ricovero);
+        if (ospedaleDAO == null) {
+            ospedale.registraRicovero(ricovero);
+        } else {
+            try {
+                aggiornaDati(ospedaleDAO.registraRicovero(paziente.getCodiceFiscale(), codiceLetto,
+                        ricovero.getDataOraInizio(), ricovero.getDataOraDimissionePrevista()));
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
     }
 
     public void modificaRicovero(int indiceRicovero, String codiceLetto, String inizio, String prevista) {
         controllaAmministratore();
         Ricovero ricovero = getElemento(ospedale.getRicoveri(), indiceRicovero);
-        ospedale.modificaRicovero(ricovero, cercaLetto(codiceLetto), leggiDataOra(inizio),
-                leggiDataOra(prevista), ricovero.getDataOraDimissioneEffettiva());
+        String effettiva = "";
+        if (ricovero.getDataOraDimissioneEffettiva() != null) {
+            effettiva = ricovero.getDataOraDimissioneEffettiva().format(FORMATO_DATA_ORA);
+        }
+        modificaRicovero(indiceRicovero, codiceLetto, inizio, prevista, effettiva);
     }
 
     public void modificaRicovero(int indiceRicovero, String codiceLetto, String inizio,
@@ -143,8 +208,17 @@ public class Controller {
         if (effettiva != null && !effettiva.trim().isEmpty()) {
             dimissione = leggiDataOra(effettiva);
         }
-        ospedale.modificaRicovero(ricovero, cercaLetto(codiceLetto), leggiDataOra(inizio),
-                leggiDataOra(prevista), dimissione);
+        LocalDateTime ingresso = leggiDataOra(inizio);
+        LocalDateTime uscita = leggiDataOra(prevista);
+        if (ospedaleDAO == null) {
+            ospedale.modificaRicovero(ricovero, cercaLetto(codiceLetto), ingresso, uscita, dimissione);
+        } else {
+            try {
+                aggiornaDati(ospedaleDAO.modificaRicovero(ricovero.getId(), codiceLetto, ingresso, uscita, dimissione));
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
     }
 
     public String[] getDatiRicovero(int indiceRicovero) {
@@ -162,7 +236,17 @@ public class Controller {
     public void dimettiPaziente(int indiceRicovero, String dimissione) {
         controllaAmministratore();
         Ricovero ricovero = getElemento(ospedale.getRicoveri(), indiceRicovero);
-        ospedale.dimettiPaziente(ricovero, leggiDataOra(dimissione));
+        LocalDateTime effettiva = leggiDataOra(dimissione);
+        if (ospedaleDAO == null) {
+            ospedale.dimettiPaziente(ricovero, effettiva);
+        } else {
+            try {
+                aggiornaDati(ospedaleDAO.modificaRicovero(ricovero.getId(), ricovero.getLetto().getCodiceLetto(),
+                        ricovero.getDataOraInizio(), ricovero.getDataOraDimissionePrevista(), effettiva));
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
     }
 
     public List<String> getLettiDisponibili(String nomeReparto, String istante) {
@@ -196,11 +280,29 @@ public class Controller {
     public void aggiungiTurno(int indiceMedico, String giorno, String oraInizio, String oraFine) {
         controllaAmministratore();
         Medico medico = getElemento(getElencoMedici(), indiceMedico);
-        ospedale.aggiungiTurno(new Turno(leggiGiorno(giorno), leggiOra(oraInizio), leggiOra(oraFine), medico));
+        DayOfWeek giornoTurno = leggiGiorno(giorno);
+        LocalTime inizio = leggiOra(oraInizio);
+        LocalTime fine = leggiOra(oraFine);
+        if (ospedaleDAO == null) {
+            ospedale.aggiungiTurno(new Turno(giornoTurno, inizio, fine, medico));
+        } else {
+            try {
+                aggiornaDati(ospedaleDAO.aggiungiTurno(medico.getLogin(), giornoTurno, inizio, fine));
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
     }
 
     public List<String[]> getSituazioneLetti(String nomeReparto) {
         controllaAccesso();
+        if (ospedaleDAO != null) {
+            try {
+                aggiornaDati(ospedaleDAO.carica());
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
         List<String[]> risultato = new ArrayList<>();
         LocalDateTime istante = LocalDateTime.now();
         for (Stanza stanza : cercaReparto(nomeReparto).getStanze()) {
@@ -238,8 +340,18 @@ public class Controller {
     public void registraPrestazione(int indiceRicovero, String tipo, String inizio, String fine) {
         Medico medico = getMedicoCorrente();
         Ricovero ricovero = getElemento(getRicoveriAperti(), indiceRicovero);
-        ospedale.registraPrestazione(new Prestazione(tipo, leggiDataOra(inizio), leggiDataOra(fine),
-                medico, ricovero));
+        LocalDateTime inizioPrestazione = leggiDataOra(inizio);
+        LocalDateTime finePrestazione = leggiDataOra(fine);
+        if (ospedaleDAO == null) {
+            ospedale.registraPrestazione(new Prestazione(tipo, inizioPrestazione, finePrestazione, medico, ricovero));
+        } else {
+            try {
+                aggiornaDati(ospedaleDAO.registraPrestazione(ricovero.getId(), medico.getLogin(), tipo,
+                        inizioPrestazione, finePrestazione));
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
     }
 
     public List<String> getPrestazioniMedicoCorrente() {
@@ -253,7 +365,15 @@ public class Controller {
     public void modificaEsito(int indicePrestazione, String esito) {
         Medico medico = getMedicoCorrente();
         Prestazione prestazione = getElemento(medico.getPrestazioni(), indicePrestazione);
-        ospedale.modificaEsito(medico, prestazione, esito);
+        if (ospedaleDAO == null) {
+            ospedale.modificaEsito(medico, prestazione, esito);
+        } else {
+            try {
+                aggiornaDati(ospedaleDAO.modificaEsito(prestazione.getId(), medico.getLogin(), esito));
+            } catch (SQLException e) {
+                throw erroreDatabase(e);
+            }
+        }
     }
 
     public String getEsitoPrestazione(int indicePrestazione) {
@@ -267,6 +387,22 @@ public class Controller {
 
     public List<String> getAgendaSettimanale(String data) {
         return descriviPrestazioni(ospedale.getAgendaSettimanale(getMedicoCorrente(), leggiData(data)));
+    }
+
+    private void aggiornaDati(Ospedale aggiornato) {
+        String login = getLoginUtenteCorrente();
+        ospedale = aggiornato;
+        utenteCorrente = null;
+        for (Utente utente : ospedale.getUtenti()) {
+            if (utente.getLogin().equals(login)) {
+                utenteCorrente = utente;
+            }
+        }
+    }
+
+    private IllegalArgumentException erroreDatabase(SQLException errore) {
+        return new IllegalArgumentException("Operazione non salvata. Verificare la connessione "
+                + "e i dati inseriti.", errore);
     }
 
     private void controllaAccesso() {

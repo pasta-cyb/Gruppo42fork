@@ -46,7 +46,14 @@ public class Home {
         String login = campoLogin.getText().trim();
         String password = new String(campoPassword.getPassword());
         campoPassword.setText("");
-        if (!controller.login(login, password)) {
+        boolean riconosciuto;
+        try {
+            riconosciuto = controller.login(login, password);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(frame, e.getMessage(), "Errore database", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (!riconosciuto) {
             JOptionPane.showMessageDialog(frame, "Login o password errati.", "Errore",
                     JOptionPane.ERROR_MESSAGE);
             return;
@@ -65,7 +72,12 @@ public class Home {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                new Home(new Controller()).mostra();
+                try {
+                    boolean demo = args.length == 1 && "--demo".equals(args[0]);
+                    new Home(new Controller(!demo)).mostra();
+                } catch (RuntimeException e) {
+                    JOptionPane.showMessageDialog(null, e.getMessage(), "Avvio non riuscito", JOptionPane.ERROR_MESSAGE);
+                }
             }
         });
     }

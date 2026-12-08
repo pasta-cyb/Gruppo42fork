@@ -1,0 +1,27 @@
+@startuml
+title Registrazione ricovero
+skinparam monochrome true
+skinparam shadowing false
+hide footbox
+participant "finestra : FinestraAmministratore" as Finestra
+participant "controller : Controller" as Controller
+participant "dao : OspedalePostgresDao" as DAO
+participant "dati : Ospedale" as Ospedale
+database PostgreSQL
+
+Finestra -> Controller : registraRicovero(indicePaziente, letto, inizio, prevista)
+Controller -> DAO : registraRicovero(codiceFiscale, letto, inizio, prevista)
+DAO -> DAO : inizia(connessione, true)
+DAO -> Ospedale : registraRicovero(ricovero)
+alt dati validi
+    DAO -> PostgreSQL : INSERT INTO ricovero (...)
+    DAO -> PostgreSQL : COMMIT
+    DAO --> Controller : ospedale aggiornato
+    Controller -> Controller : aggiornaDati(ospedale)
+    Controller --> Finestra : operazione conclusa
+else dati non validi o errore SQL
+    DAO -> PostgreSQL : ROLLBACK
+    DAO --> Controller : eccezione
+    Controller --> Finestra : errore
+end
+@enduml

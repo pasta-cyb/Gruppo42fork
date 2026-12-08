@@ -3,6 +3,7 @@ package model;
 import java.time.LocalDateTime;
 
 public class Prestazione {
+    private int id;
     private String tipo;
     private LocalDateTime dataOraInizio;
     private LocalDateTime dataOraFine;
@@ -27,6 +28,29 @@ public class Prestazione {
         this.medico = medico;
         this.ricovero = ricovero;
         this.esito = "In attesa di esito";
+    }
+
+    /** Crea la prestazione a partire dai dati salvati. */
+    public Prestazione(int id, String tipo, LocalDateTime inizio, LocalDateTime fine,
+                       Medico medico, Ricovero ricovero, String esito) {
+        this(tipo, inizio, fine, medico, ricovero);
+        if (esito == null || esito.trim().isEmpty()) {
+            throw new IllegalArgumentException("Esito non valido.");
+        }
+        assegnaId(id);
+        this.esito = esito;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    /** L'ID viene assegnato una sola volta dopo l'inserimento. */
+    public void assegnaId(int id) {
+        if (id <= 0 || this.id != 0) {
+            throw new IllegalArgumentException("ID della prestazione non valido o gia' assegnato.");
+        }
+        this.id = id;
     }
 
     public String getTipo() {

@@ -65,7 +65,12 @@ public abstract class Finestra {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (frame.isVisible() && repartoVisualizzato != null) {
-                    aggiornaLetti();
+                    try {
+                        aggiornaLetti();
+                    } catch (IllegalArgumentException errore) {
+                        timerLetti.stop();
+                        JOptionPane.showMessageDialog(frame, errore.getMessage(), "Errore database", JOptionPane.ERROR_MESSAGE);
+                    }
                 }
             }
         });
@@ -129,8 +134,13 @@ public abstract class Finestra {
 
     protected boolean chiediDati(String titolo, String[] etichette, JComponent[] campi) {
         ModuloDati modulo = new ModuloDati(etichette, campi);
+        boolean aggiornamentoAttivo = timerLetti.isRunning();
+        timerLetti.stop();
         int scelta = JOptionPane.showConfirmDialog(frame, modulo.getPannello(), titolo,
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (aggiornamentoAttivo) {
+            timerLetti.start();
+        }
         return scelta == JOptionPane.OK_OPTION;
     }
 

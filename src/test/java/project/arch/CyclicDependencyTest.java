@@ -9,9 +9,9 @@ import org.junit.runner.RunWith;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 @RunWith(ArchUnitRunner.class)
-@AnalyzeClasses(packages = "project")
+@AnalyzeClasses(packages = {"gui", "controller", "model", "dao", "postgresdao", "database"}, importOptions = com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests.class)
 public class CyclicDependencyTest {
     @ArchTest
     public static final ArchRule no_cyclic_dependencies = slices()
-            .matching("project.(*)..").should().beFreeOfCycles();
+            .matching("(*)..").should().beFreeOfCycles();
 }

@@ -1,0 +1,24 @@
+@startuml
+title Login
+skinparam monochrome true
+skinparam shadowing false
+hide footbox
+participant "home : Home" as Home
+participant "controller : Controller" as Controller
+participant "utenteDAO : UtentePostgresDao" as UtenteDAO
+participant "ospedaleDAO : OspedalePostgresDao" as OspedaleDAO
+participant "ospedale : Ospedale" as Ospedale
+
+Home -> Controller : login(login, password)
+Controller -> UtenteDAO : verificaCredenziali(login, password)
+UtenteDAO --> Controller : credenziali valide o errate
+alt credenziali valide
+    Controller -> OspedaleDAO : carica()
+    OspedaleDAO --> Controller : ospedale
+    Controller -> Ospedale : autentica(login, password)
+    Ospedale --> Controller : utente
+    Controller --> Home : true
+else credenziali errate
+    Controller --> Home : false
+end
+@enduml

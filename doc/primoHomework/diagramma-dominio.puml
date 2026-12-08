@@ -1,0 +1,73 @@
+@startuml
+title Homework 1 - Dominio ospedaliero (gruppo di due persone)
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F6F8FB
+skinparam classBorderColor #26364A
+hide empty methods
+class Ospedale {
+  - nome: String
+}
+class Utente {
+  - login: String
+  - password: String
+}
+class Amministratore {
+}
+class Medico {
+  - matricola: String
+}
+class Reparto {
+  - nome: String
+}
+class Stanza {
+  - numeroStanza: int
+}
+class Letto {
+  - codiceLetto: String
+}
+class Paziente {
+  - codiceFiscale: String
+  - nome: String
+  - cognome: String
+}
+class Turno {
+  - giornoSettimana: DayOfWeek
+  - oraInizio: LocalTime
+  - oraFine: LocalTime
+}
+class Ricovero {
+  - dataOraInizio: LocalDateTime
+  - dataOraDimissionePrevista: LocalDateTime
+  - dataOraDimissioneEffettiva: LocalDateTime [0..1]
+}
+class Prestazione {
+  - tipo: String
+  - dataOraInizio: LocalDateTime
+  - dataOraFine: LocalDateTime
+  - esito: String
+}
+Utente <|-- Amministratore
+Utente <|-- Medico
+Ospedale "1" *-- "0..*" Reparto : contiene
+Ospedale "1" -- "0..*" Utente : registra
+Ospedale "1" -- "0..*" Paziente : registra
+Ospedale "1" -- "0..*" Ricovero : conserva
+Reparto "1" -- "0..*" Medico : ha in organico
+Reparto "1" *-- "0..*" Stanza : contiene
+Stanza "1" *-- "0..*" Letto : contiene
+Paziente "1" -- "0..*" Ricovero : ha ricoveri
+Letto "1" -- "0..*" Ricovero : ospita nel tempo
+Medico "1" -- "0..*" Turno : svolge
+Medico "1" -- "0..*" Prestazione : effettua
+Ricovero "1" -- "0..*" Prestazione : include
+note bottom of Ricovero
+Intervalli [inizio, fine).
+Nessuna sovrapposizione per letto o paziente.
+Fine effettiva se presente, altrimenti prevista.
+end note
+note bottom of Prestazione
+Interna al ricovero e a un turno del medico.
+Nessuna sovrapposizione per lo stesso medico.
+end note
+@enduml

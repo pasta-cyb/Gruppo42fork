@@ -1,0 +1,109 @@
+@startuml
+!pragma layout smetana
+title Classi del progetto
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+package gui {
+    class Home
+    abstract class Finestra
+    class FinestraAmministratore
+    class FinestraMedico
+    class ModuloDati
+}
+
+package controller {
+    class Controller
+}
+
+package model {
+    class Ospedale {
+        - nome: String
+    }
+    class Utente {
+        - login: String
+        - password: String
+    }
+    class Amministratore
+    class Medico {
+        - matricola: String
+    }
+    class Reparto {
+        - nome: String
+    }
+    class Stanza {
+        - numeroStanza: int
+    }
+    class Letto {
+        - codiceLetto: String
+    }
+    class Paziente {
+        - codiceFiscale: String
+        - nome: String
+        - cognome: String
+    }
+    class Ricovero {
+        - id: int
+        - dataOraInizio: LocalDateTime
+        - dataOraDimissionePrevista: LocalDateTime
+        - dataOraDimissioneEffettiva: LocalDateTime
+    }
+    class Turno {
+        - giornoSettimana: DayOfWeek
+        - oraInizio: LocalTime
+        - oraFine: LocalTime
+    }
+    class Prestazione {
+        - id: int
+        - tipo: String
+        - dataOraInizio: LocalDateTime
+        - dataOraFine: LocalDateTime
+        - esito: String
+    }
+}
+
+package dao {
+    interface UtenteDAO <<interface>>
+    interface OspedaleDAO <<interface>>
+}
+
+package postgresdao {
+    class UtentePostgresDao
+    class OspedalePostgresDao
+}
+
+package database {
+    class ConnessioneDatabase
+}
+
+Finestra <|-- FinestraAmministratore
+Finestra <|-- FinestraMedico
+Finestra --> ModuloDati
+Home --> Controller
+Finestra --> Controller
+Controller --> Ospedale
+
+Utente <|-- Amministratore
+Utente <|-- Medico
+Ospedale "1" -- "0..*" Reparto
+Ospedale "1" -- "0..*" Utente
+Ospedale "1" -- "0..*" Paziente
+Reparto "1" -- "0..*" Stanza
+Stanza "1" -- "0..*" Letto
+Reparto "1" -- "0..*" Medico
+Medico "1" -- "0..*" Turno
+Medico "1" -- "0..*" Prestazione
+Paziente "1" -- "0..*" Ricovero
+Letto "1" -- "0..*" Ricovero
+Ricovero "1" -- "0..*" Prestazione
+
+Controller --> UtenteDAO
+Controller --> OspedaleDAO
+UtenteDAO <|.. UtentePostgresDao
+OspedaleDAO <|.. OspedalePostgresDao
+UtentePostgresDao --> ConnessioneDatabase
+OspedalePostgresDao --> ConnessioneDatabase
+@enduml

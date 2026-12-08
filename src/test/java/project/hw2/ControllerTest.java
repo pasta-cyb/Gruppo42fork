@@ -16,7 +16,7 @@ public class ControllerTest {
 
     @Before
     public void prepara() {
-        controller = new Controller();
+        controller = new Controller(false);
     }
 
     @Test
@@ -72,7 +72,7 @@ public class ControllerTest {
         controller.logout();
         controller.login("admin", "admin");
         assertEquals(3, controller.getPazienti().size());
-        Controller nuovaSessione = new Controller();
+        Controller nuovaSessione = new Controller(false);
         nuovaSessione.login("admin", "admin");
         assertEquals(2, nuovaSessione.getPazienti().size());
     }
