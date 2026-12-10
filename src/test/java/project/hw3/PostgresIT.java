@@ -185,6 +185,50 @@ public class PostgresIT {
         }
     }
 
+    @Test
+    public void lettiDisponibiliLeggonoLeModificheDiUnAltroAccesso() throws Exception {
+        String cf = nuovoPaziente();
+        Controller controller = new Controller();
+        controller.login("admin", "admin");
+        LocalDateTime inizio = prossimoInizio();
+        java.time.format.DateTimeFormatter formato = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm");
+        assertTrue(controller.getLettiDisponibili("Cardiologia", inizio.format(formato)).contains("C2 (stanza 1)"));
+
+        dao.registraRicovero(cf, "C2", inizio, inizio.plusHours(4));
+
+        assertFalse(controller.getLettiDisponibili("Cardiologia", inizio.format(formato)).contains("C2 (stanza 1)"));
+    }
+
+    @Test
+    public void dimissioniLeggonoLeModificheDiUnAltroAccesso() throws Exception {
+        String cf = nuovoPaziente();
+        Controller controller = new Controller();
+        controller.login("admin", "admin");
+        LocalDateTime inizio = prossimoInizio();
+        String giorno = inizio.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu"));
+        int prima = controller.getPazientiInDimissione(giorno).size();
+
+        dao.registraRicovero(cf, "C2", inizio, inizio.plusHours(4));
+
+        assertEquals(prima + 1, controller.getPazientiInDimissione(giorno).size());
+    }
+
+    @Test
+    public void agendaLeggeLeModificheDiUnAltroAccesso() throws Exception {
+        Ricovero ricovero = nuovoRicovero();
+        Controller controller = new Controller();
+        controller.login("rossi", "rossi");
+        LocalDateTime inizio = ricovero.getDataOraInizio();
+        String giorno = inizio.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu"));
+        int giornaliere = controller.getAgendaGiornaliera(giorno).size();
+        int settimanali = controller.getAgendaSettimanale(giorno).size();
+
+        dao.registraPrestazione(ricovero.getId(), "rossi", "visita", inizio, inizio.plusMinutes(30));
+
+        assertEquals(giornaliere + 1, controller.getAgendaGiornaliera(giorno).size());
+        assertEquals(settimanali + 1, controller.getAgendaSettimanale(giorno).size());
+    }
+
     private int indicePaziente(Controller controller, String cf) {
         for (int i = 0; i < controller.getPazienti().size(); i++) {
             if (controller.getPazienti().get(i).startsWith(cf + " - ")) {

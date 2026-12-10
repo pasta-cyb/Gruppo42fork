@@ -146,7 +146,9 @@ public class Controller {
 
     public void modificaPaziente(int indicePaziente, String nome, String cognome) {
         controllaAmministratore();
-        Paziente paziente = getElemento(ospedale.getPazienti(), indicePaziente);
+        List<Paziente> pazienti = ospedale.getPazienti();
+        controllaIndice(indicePaziente, pazienti.size());
+        Paziente paziente = pazienti.get(indicePaziente);
         if (ospedaleDAO == null) {
             paziente.modificaAnagrafica(nome, cognome);
         } else {
@@ -160,7 +162,9 @@ public class Controller {
 
     public String[] getDatiPaziente(int indicePaziente) {
         controllaAmministratore();
-        Paziente paziente = getElemento(ospedale.getPazienti(), indicePaziente);
+        List<Paziente> pazienti = ospedale.getPazienti();
+        controllaIndice(indicePaziente, pazienti.size());
+        Paziente paziente = pazienti.get(indicePaziente);
         return new String[]{paziente.getCodiceFiscale(), paziente.getNome(), paziente.getCognome()};
     }
 
@@ -175,7 +179,9 @@ public class Controller {
 
     public void registraRicovero(int indicePaziente, String codiceLetto, String inizio, String prevista) {
         controllaAmministratore();
-        Paziente paziente = getElemento(ospedale.getPazienti(), indicePaziente);
+        List<Paziente> pazienti = ospedale.getPazienti();
+        controllaIndice(indicePaziente, pazienti.size());
+        Paziente paziente = pazienti.get(indicePaziente);
         Ricovero ricovero = new Ricovero(paziente, cercaLetto(codiceLetto),
                 leggiDataOra(inizio), leggiDataOra(prevista));
         if (ospedaleDAO == null) {
@@ -192,7 +198,9 @@ public class Controller {
 
     public void modificaRicovero(int indiceRicovero, String codiceLetto, String inizio, String prevista) {
         controllaAmministratore();
-        Ricovero ricovero = getElemento(ospedale.getRicoveri(), indiceRicovero);
+        List<Ricovero> ricoveri = ospedale.getRicoveri();
+        controllaIndice(indiceRicovero, ricoveri.size());
+        Ricovero ricovero = ricoveri.get(indiceRicovero);
         String effettiva = "";
         if (ricovero.getDataOraDimissioneEffettiva() != null) {
             effettiva = ricovero.getDataOraDimissioneEffettiva().format(FORMATO_DATA_ORA);
@@ -203,7 +211,9 @@ public class Controller {
     public void modificaRicovero(int indiceRicovero, String codiceLetto, String inizio,
                                 String prevista, String effettiva) {
         controllaAmministratore();
-        Ricovero ricovero = getElemento(ospedale.getRicoveri(), indiceRicovero);
+        List<Ricovero> ricoveri = ospedale.getRicoveri();
+        controllaIndice(indiceRicovero, ricoveri.size());
+        Ricovero ricovero = ricoveri.get(indiceRicovero);
         LocalDateTime dimissione = null;
         if (effettiva != null && !effettiva.trim().isEmpty()) {
             dimissione = leggiDataOra(effettiva);
@@ -223,7 +233,9 @@ public class Controller {
 
     public String[] getDatiRicovero(int indiceRicovero) {
         controllaAmministratore();
-        Ricovero ricovero = getElemento(ospedale.getRicoveri(), indiceRicovero);
+        List<Ricovero> ricoveri = ospedale.getRicoveri();
+        controllaIndice(indiceRicovero, ricoveri.size());
+        Ricovero ricovero = ricoveri.get(indiceRicovero);
         String effettiva = "";
         if (ricovero.getDataOraDimissioneEffettiva() != null) {
             effettiva = ricovero.getDataOraDimissioneEffettiva().format(FORMATO_DATA_ORA);
@@ -235,7 +247,9 @@ public class Controller {
 
     public void dimettiPaziente(int indiceRicovero, String dimissione) {
         controllaAmministratore();
-        Ricovero ricovero = getElemento(ospedale.getRicoveri(), indiceRicovero);
+        List<Ricovero> ricoveri = ospedale.getRicoveri();
+        controllaIndice(indiceRicovero, ricoveri.size());
+        Ricovero ricovero = ricoveri.get(indiceRicovero);
         LocalDateTime effettiva = leggiDataOra(dimissione);
         if (ospedaleDAO == null) {
             ospedale.dimettiPaziente(ricovero, effettiva);
@@ -251,6 +265,7 @@ public class Controller {
 
     public List<String> getLettiDisponibili(String nomeReparto, String istante) {
         controllaAccesso();
+        ricaricaDati();
         List<String> risultato = new ArrayList<>();
         for (Letto letto : ospedale.getLettiDisponibili(cercaReparto(nomeReparto), leggiDataOra(istante))) {
             risultato.add(letto.getCodiceLetto() + " (stanza " + letto.getStanza().getNumeroStanza() + ")");
@@ -260,6 +275,7 @@ public class Controller {
 
     public List<String> getPazientiInDimissione(String data) {
         controllaAmministratore();
+        ricaricaDati();
         List<String> risultato = new ArrayList<>();
         for (Paziente paziente : ospedale.getPazientiInDimissione(leggiData(data))) {
             risultato.add(descriviPaziente(paziente));
@@ -279,7 +295,9 @@ public class Controller {
 
     public void aggiungiTurno(int indiceMedico, String giorno, String oraInizio, String oraFine) {
         controllaAmministratore();
-        Medico medico = getElemento(getElencoMedici(), indiceMedico);
+        List<Medico> medici = getElencoMedici();
+        controllaIndice(indiceMedico, medici.size());
+        Medico medico = medici.get(indiceMedico);
         DayOfWeek giornoTurno = leggiGiorno(giorno);
         LocalTime inizio = leggiOra(oraInizio);
         LocalTime fine = leggiOra(oraFine);
@@ -296,13 +314,7 @@ public class Controller {
 
     public List<String[]> getSituazioneLetti(String nomeReparto) {
         controllaAccesso();
-        if (ospedaleDAO != null) {
-            try {
-                aggiornaDati(ospedaleDAO.carica());
-            } catch (SQLException e) {
-                throw erroreDatabase(e);
-            }
-        }
+        ricaricaDati();
         List<String[]> risultato = new ArrayList<>();
         LocalDateTime istante = LocalDateTime.now();
         for (Stanza stanza : cercaReparto(nomeReparto).getStanze()) {
@@ -319,6 +331,8 @@ public class Controller {
     }
 
     public List<String> getTurniMedicoCorrente() {
+        getMedicoCorrente();
+        ricaricaDati();
         List<String> risultato = new ArrayList<>();
         for (Turno turno : getMedicoCorrente().getTurni()) {
             risultato.add(GIORNI[turno.getGiornoSettimana().getValue() - 1] + " "
@@ -339,7 +353,9 @@ public class Controller {
 
     public void registraPrestazione(int indiceRicovero, String tipo, String inizio, String fine) {
         Medico medico = getMedicoCorrente();
-        Ricovero ricovero = getElemento(getRicoveriAperti(), indiceRicovero);
+        List<Ricovero> ricoveri = getRicoveriAperti();
+        controllaIndice(indiceRicovero, ricoveri.size());
+        Ricovero ricovero = ricoveri.get(indiceRicovero);
         LocalDateTime inizioPrestazione = leggiDataOra(inizio);
         LocalDateTime finePrestazione = leggiDataOra(fine);
         if (ospedaleDAO == null) {
@@ -364,7 +380,9 @@ public class Controller {
 
     public void modificaEsito(int indicePrestazione, String esito) {
         Medico medico = getMedicoCorrente();
-        Prestazione prestazione = getElemento(medico.getPrestazioni(), indicePrestazione);
+        List<Prestazione> prestazioni = medico.getPrestazioni();
+        controllaIndice(indicePrestazione, prestazioni.size());
+        Prestazione prestazione = prestazioni.get(indicePrestazione);
         if (ospedaleDAO == null) {
             ospedale.modificaEsito(medico, prestazione, esito);
         } else {
@@ -378,15 +396,31 @@ public class Controller {
 
     public String getEsitoPrestazione(int indicePrestazione) {
         Medico medico = getMedicoCorrente();
-        return getElemento(medico.getPrestazioni(), indicePrestazione).getEsito();
+        List<Prestazione> prestazioni = medico.getPrestazioni();
+        controllaIndice(indicePrestazione, prestazioni.size());
+        return prestazioni.get(indicePrestazione).getEsito();
     }
 
     public List<String> getAgendaGiornaliera(String data) {
+        getMedicoCorrente();
+        ricaricaDati();
         return descriviPrestazioni(ospedale.getAgendaGiornaliera(getMedicoCorrente(), leggiData(data)));
     }
 
     public List<String> getAgendaSettimanale(String data) {
+        getMedicoCorrente();
+        ricaricaDati();
         return descriviPrestazioni(ospedale.getAgendaSettimanale(getMedicoCorrente(), leggiData(data)));
+    }
+
+    private void ricaricaDati() {
+        if (ospedaleDAO != null) {
+            try {
+                aggiornaDati(ospedaleDAO.carica());
+            } catch (SQLException e) {
+                throw new IllegalArgumentException("Impossibile aggiornare i dati. Verificare la connessione al database.", e);
+            }
+        }
     }
 
     private void aggiornaDati(Ospedale aggiornato) {
@@ -443,11 +477,10 @@ public class Controller {
         return risultato;
     }
 
-    private <T> T getElemento(List<T> lista, int indice) {
-        if (indice < 0 || indice >= lista.size()) {
+    private void controllaIndice(int indice, int dimensione) {
+        if (indice < 0 || indice >= dimensione) {
             throw new IllegalArgumentException("Selezionare un elemento dall'elenco.");
         }
-        return lista.get(indice);
     }
 
     private Reparto cercaReparto(String nome) {

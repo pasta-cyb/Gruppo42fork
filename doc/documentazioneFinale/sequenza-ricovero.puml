@@ -11,7 +11,7 @@ database PostgreSQL
 
 Finestra -> Controller : registraRicovero(indicePaziente, letto, inizio, prevista)
 Controller -> DAO : registraRicovero(codiceFiscale, letto, inizio, prevista)
-DAO -> DAO : inizia(connessione, true)
+DAO -> DAO : caricaDati(connessione)
 DAO -> Ospedale : registraRicovero(ricovero)
 alt dati validi
     DAO -> PostgreSQL : INSERT INTO ricovero (...)

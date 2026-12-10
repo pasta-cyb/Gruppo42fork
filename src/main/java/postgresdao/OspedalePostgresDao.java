@@ -14,7 +14,7 @@ public class OspedalePostgresDao implements OspedaleDAO {
     public Ospedale carica() throws SQLException {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
-                Ospedale dati = inizia(connessione, false);
+                Ospedale dati = caricaDati(connessione);
 
                 connessione.commit();
                 return dati;
@@ -29,7 +29,7 @@ public class OspedalePostgresDao implements OspedaleDAO {
     public Ospedale aggiungiPaziente(String codiceFiscale, String nome, String cognome) throws SQLException {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
-                Ospedale dati = inizia(connessione, true);
+                Ospedale dati = caricaDati(connessione);
                 Paziente paziente = new Paziente(codiceFiscale, nome, cognome);
                 dati.aggiungiPaziente(paziente);
                 String sql = "INSERT INTO paziente (codice_fiscale, nome, cognome) VALUES (?, ?, ?)";
@@ -52,7 +52,7 @@ public class OspedalePostgresDao implements OspedaleDAO {
     public Ospedale modificaPaziente(String codiceFiscale, String nome, String cognome) throws SQLException {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
-                Ospedale dati = inizia(connessione, true);
+                Ospedale dati = caricaDati(connessione);
                 Paziente paziente = cercaPaziente(dati, codiceFiscale);
                 paziente.modificaAnagrafica(nome, cognome);
                 String sql = "UPDATE paziente SET nome = ?, cognome = ? WHERE codice_fiscale = ?";
@@ -76,7 +76,7 @@ public class OspedalePostgresDao implements OspedaleDAO {
                                      LocalDateTime inizio, LocalDateTime prevista) throws SQLException {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
-                Ospedale dati = inizia(connessione, true);
+                Ospedale dati = caricaDati(connessione);
                 Ricovero ricovero = new Ricovero(cercaPaziente(dati, codiceFiscale), cercaLetto(dati, codiceLetto),
                         inizio, prevista);
                 dati.registraRicovero(ricovero);
@@ -103,7 +103,7 @@ public class OspedalePostgresDao implements OspedaleDAO {
                                      LocalDateTime prevista, LocalDateTime effettiva) throws SQLException {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
-                Ospedale dati = inizia(connessione, true);
+                Ospedale dati = caricaDati(connessione);
                 Ricovero ricovero = cercaRicovero(dati, id);
                 dati.modificaRicovero(ricovero, cercaLetto(dati, codiceLetto), inizio, prevista, effettiva);
                 String sql = "UPDATE ricovero SET letto = ?, inizio = ?, dimissione_prevista = ?, "
@@ -129,7 +129,7 @@ public class OspedalePostgresDao implements OspedaleDAO {
     public Ospedale aggiungiTurno(String loginMedico, DayOfWeek giorno, LocalTime inizio, LocalTime fine) throws SQLException {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
-                Ospedale dati = inizia(connessione, true);
+                Ospedale dati = caricaDati(connessione);
                 Medico medico = cercaMedico(dati, loginMedico);
                 dati.aggiungiTurno(new Turno(giorno, inizio, fine, medico));
                 String sql = "INSERT INTO turno (medico, giorno, ora_inizio, ora_fine) VALUES (?, ?, ?, ?)";
@@ -154,7 +154,7 @@ public class OspedalePostgresDao implements OspedaleDAO {
                                         LocalDateTime inizio, LocalDateTime fine) throws SQLException {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
-                Ospedale dati = inizia(connessione, true);
+                Ospedale dati = caricaDati(connessione);
                 Prestazione prestazione = new Prestazione(tipo, inizio, fine, cercaMedico(dati, loginMedico),
                         cercaRicovero(dati, idRicovero));
                 dati.registraPrestazione(prestazione);
@@ -182,7 +182,7 @@ public class OspedalePostgresDao implements OspedaleDAO {
     public Ospedale modificaEsito(int idPrestazione, String loginMedico, String esito) throws SQLException {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
-                Ospedale dati = inizia(connessione, true);
+                Ospedale dati = caricaDati(connessione);
                 Prestazione prestazione = cercaPrestazione(dati, idPrestazione);
                 dati.modificaEsito(cercaMedico(dati, loginMedico), prestazione, esito);
                 try (PreparedStatement comando = connessione.prepareStatement("UPDATE prestazione SET esito = ? WHERE id = ?")) {
@@ -199,15 +199,11 @@ public class OspedalePostgresDao implements OspedaleDAO {
         }
     }
 
-    private Ospedale inizia(Connection connessione, boolean scrittura) throws SQLException {
+    private Ospedale caricaDati(Connection connessione) throws SQLException {
         connessione.setAutoCommit(false);
-        String modo = "SHARE";
-        if (scrittura) {
-            modo = "EXCLUSIVE";
-        }
-        // Evita che due istanze occupino lo stesso letto.
+        // Un'operazione alla volta, fino al commit o al rollback.
         try (Statement comando = connessione.createStatement()) {
-            comando.execute("LOCK TABLE paziente, ricovero, turno, prestazione IN " + modo + " MODE");
+            comando.execute("LOCK TABLE paziente, ricovero, turno, prestazione IN EXCLUSIVE MODE");
         }
         Ospedale dati = new Ospedale("Ospedale universitario");
         caricaReparti(connessione, dati);

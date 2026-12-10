@@ -45,38 +45,44 @@ public class Turno {
             return false;
         }
 
-        // Il turno potrebbe essere iniziato il giorno precedente.
-        LocalDate giorno = inizio.toLocalDate().minusDays(1);
-        for (int i = 0; i < 2; i++) {
-            if (giorno.getDayOfWeek() == giornoSettimana) {
-                LocalDateTime inizioTurno = giorno.atTime(oraInizio);
-                LocalDateTime fineTurno = calcolaFine(giorno);
-                if (!inizio.isBefore(inizioTurno) && !fine.isAfter(fineTurno)) {
-                    return true;
-                }
-            }
-            giorno = giorno.plusDays(1);
+        LocalDate giorno = inizio.toLocalDate();
+        if (giorno.getDayOfWeek() != giornoSettimana) {
+            giorno = giorno.minusDays(1);
         }
-        return false;
+        if (giorno.getDayOfWeek() != giornoSettimana) {
+            return false;
+        }
+        LocalDateTime inizioTurno = giorno.atTime(oraInizio);
+        LocalDateTime fineTurno = calcolaFine(giorno);
+        return !inizio.isBefore(inizioTurno) && !fine.isAfter(fineTurno);
     }
 
     public boolean siSovrappone(Turno altro) {
         if (altro == null) {
             throw new IllegalArgumentException("Specificare il turno da confrontare.");
         }
-        // Settimana di riferimento per confrontare anche domenica notte e lunedi'.
-        LocalDate lunedi = LocalDate.of(2026, 1, 5);
-        LocalDate giorno = lunedi.plusDays(giornoSettimana.getValue() - 1);
-        LocalDateTime inizio = giorno.atTime(oraInizio);
-        LocalDateTime fine = calcolaFine(giorno);
-        for (int settimana = -1; settimana <= 1; settimana++) {
-            LocalDate altroGiorno = lunedi.plusDays(altro.giornoSettimana.getValue() - 1)
-                    .plusWeeks(settimana);
-            LocalDateTime altroInizio = altroGiorno.atTime(altro.oraInizio);
-            LocalDateTime altraFine = altro.calcolaFine(altroGiorno);
-            if (inizio.isBefore(altraFine) && altroInizio.isBefore(fine)) {
+        boolean notturno = oraFine.isBefore(oraInizio);
+        boolean altroNotturno = altro.oraFine.isBefore(altro.oraInizio);
+
+        if (giornoSettimana == altro.giornoSettimana) {
+            if (notturno && altroNotturno) {
                 return true;
             }
+            if (notturno) {
+                return altro.oraFine.isAfter(oraInizio);
+            }
+            if (altroNotturno) {
+                return oraFine.isAfter(altro.oraInizio);
+            }
+            return oraInizio.isBefore(altro.oraFine) && altro.oraInizio.isBefore(oraFine);
+        }
+
+        // La parte dopo mezzanotte appartiene al giorno successivo.
+        if (notturno && giornoSettimana.plus(1) == altro.giornoSettimana) {
+            return altro.oraInizio.isBefore(oraFine);
+        }
+        if (altroNotturno && altro.giornoSettimana.plus(1) == giornoSettimana) {
+            return oraInizio.isBefore(altro.oraFine);
         }
         return false;
     }
