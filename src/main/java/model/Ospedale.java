@@ -13,7 +13,7 @@ public class Ospedale {
     private List<Ricovero> ricoveri;
 
     public Ospedale(String nome) {
-        if (nome == null || nome.trim().isEmpty()) {
+        if (nome==null||nome.trim().isEmpty()) {
             throw new IllegalArgumentException("Inserire il nome dell'ospedale.");
         }
         this.nome = nome.trim();
@@ -44,7 +44,7 @@ public class Ospedale {
     }
 
     public void aggiungiReparto(Reparto reparto) {
-        if (reparto == null || reparto.getOspedale() != null) {
+        if (reparto==null||reparto.getOspedale()!=null) {
             throw new IllegalArgumentException("Il reparto e' nullo o gia' assegnato.");
         }
         for (Reparto altro : reparti) {
@@ -58,11 +58,11 @@ public class Ospedale {
 
     public void aggiungiStanza(Reparto reparto, Stanza stanza) {
         controllaReparto(reparto);
-        if (stanza == null || stanza.getReparto() != null) {
+        if (stanza==null||stanza.getReparto()!=null) {
             throw new IllegalArgumentException("La stanza e' nulla o gia' assegnata.");
         }
         for (Stanza altra : reparto.getStanze()) {
-            if (altra.getNumeroStanza() == stanza.getNumeroStanza()) {
+            if (altra.getNumeroStanza()==stanza.getNumeroStanza()) {
                 throw new IllegalArgumentException("Numero di stanza gia' usato nel reparto.");
             }
         }
@@ -71,7 +71,7 @@ public class Ospedale {
     }
 
     public void aggiungiLetto(Letto letto) {
-        if (letto == null) {
+        if (letto==null) {
             throw new IllegalArgumentException("Specificare il letto.");
         }
         Stanza stanza = letto.getStanza();
@@ -99,7 +99,7 @@ public class Ospedale {
     public void aggiungiMedico(Reparto reparto, Medico medico) {
         controllaReparto(reparto);
         controllaNuovoUtente(medico);
-        if (medico.getReparto() != null) {
+        if (medico.getReparto()!=null) {
             throw new IllegalArgumentException("Il medico appartiene gia' a un reparto.");
         }
         for (Utente utente : utenti) {
@@ -151,7 +151,7 @@ public class Ospedale {
     }
 
     public void registraRicovero(Ricovero ricovero) {
-        if (ricovero == null || ricoveri.contains(ricovero)) {
+        if (ricovero == null||ricoveri.contains(ricovero)) {
             throw new IllegalArgumentException("Ricovero nullo o gia' registrato.");
         }
         if (!pazienti.contains(ricovero.getPaziente())) {
@@ -165,7 +165,7 @@ public class Ospedale {
     public void modificaRicovero(Ricovero ricovero, Letto letto, LocalDateTime inizio,
                                 LocalDateTime prevista, LocalDateTime effettiva) {
         controllaRicovero(ricovero);
-        if (inizio == null || prevista == null || !prevista.isAfter(inizio)) {
+        if (inizio==null||prevista==null||!prevista.isAfter(inizio)) {
             throw new IllegalArgumentException("Intervallo previsto del ricovero non valido.");
         }
         LocalDateTime fine = prevista;
@@ -234,7 +234,7 @@ public class Ospedale {
 
     public List<Letto> getLettiDisponibili(Reparto reparto, LocalDateTime istante) {
         controllaReparto(reparto);
-        if (istante == null) {
+        if (istante==null) {
             throw new IllegalArgumentException("Specificare l'istante di ricerca.");
         }
         List<Letto> risultato = new ArrayList<>();
@@ -262,7 +262,7 @@ public class Ospedale {
     }
 
     public List<Ricovero> getDimissioniPreviste(LocalDate data) {
-        if (data == null) {
+        if (data==null) {
             throw new IllegalArgumentException("Specificare la data di ricerca.");
         }
         List<Ricovero> risultato = new ArrayList<>();
@@ -290,7 +290,7 @@ public class Ospedale {
     }
 
     public List<Prestazione> getAgendaGiornaliera(Medico medico, LocalDate giorno) {
-        if (giorno == null) {
+        if (giorno==null) {
             throw new IllegalArgumentException("Specificare il giorno.");
         }
         return getAgenda(medico, giorno.atStartOfDay(), giorno.plusDays(1).atStartOfDay());
@@ -347,7 +347,7 @@ public class Ospedale {
     }
 
     private void controllaLetto(Letto letto) {
-        if (letto == null) {
+        if (letto==null) {
             throw new IllegalArgumentException("Specificare il letto.");
         }
         Stanza stanza = letto.getStanza();

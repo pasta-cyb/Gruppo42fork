@@ -5,10 +5,10 @@ public class Letto {
     private Stanza stanza;
 
     public Letto(String codiceLetto, Stanza stanza) {
-        if (codiceLetto == null || codiceLetto.trim().isEmpty() || stanza == null) {
+        if (codiceLetto==null||codiceLetto.trim().isEmpty()||stanza==null) {
             throw new IllegalArgumentException("Specificare il codice del letto e la stanza.");
         }
-        this.codiceLetto = codiceLetto.trim();
+        this.codiceLetto=codiceLetto.trim();
         this.stanza = stanza;
     }
 

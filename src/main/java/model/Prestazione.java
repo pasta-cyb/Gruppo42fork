@@ -15,7 +15,7 @@ public class Prestazione {
         if (tipo == null || (!tipo.equalsIgnoreCase("visita") && !tipo.equalsIgnoreCase("intervento"))) {
             throw new IllegalArgumentException("Il tipo deve essere visita oppure intervento.");
         }
-        if (dataOraInizio == null || dataOraFine == null || medico == null || ricovero == null) {
+        if (dataOraInizio==null||dataOraFine==null||medico==null||ricovero==null) {
             throw new IllegalArgumentException("Completare i dati della prestazione.");
         }
         if (!dataOraFine.isAfter(dataOraInizio)) {

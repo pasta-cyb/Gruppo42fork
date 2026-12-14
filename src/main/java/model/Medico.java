@@ -15,7 +15,7 @@ public class Medico extends Utente {
 
     public Medico(String login, String password, String matricola) {
         super(login, password);
-        if (matricola == null || matricola.trim().isEmpty()) {
+        if (matricola==null||matricola.trim().isEmpty()) {
             throw new IllegalArgumentException("Inserire la matricola del medico.");
         }
         this.matricola = matricola.trim();
