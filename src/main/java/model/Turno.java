@@ -46,7 +46,7 @@ public class Turno {
         }
 
         LocalDate giorno = inizio.toLocalDate();
-        if (giorno.getDayOfWeek() != giornoSettimana) {
+        if (notturno() && inizio.toLocalTime().isBefore(oraFine)) {
             giorno = giorno.minusDays(1);
         }
         if (giorno.getDayOfWeek() != giornoSettimana) {
@@ -61,34 +61,30 @@ public class Turno {
         if (altro == null) {
             throw new IllegalArgumentException("Specificare il turno da confrontare.");
         }
-        boolean notturno = oraFine.isBefore(oraInizio);
-        boolean altroNotturno = altro.oraFine.isBefore(altro.oraInizio);
 
         if (giornoSettimana == altro.giornoSettimana) {
-            if (notturno && altroNotturno) {
-                return true;
+            // Basta verificare se il primo turno finisce dopo l'inizio del secondo.
+            if (oraInizio.isBefore(altro.oraInizio)) {
+                return notturno() || oraFine.isAfter(altro.oraInizio);
             }
-            if (notturno) {
-                return altro.oraFine.isAfter(oraInizio);
-            }
-            if (altroNotturno) {
-                return oraFine.isAfter(altro.oraInizio);
-            }
-            return oraInizio.isBefore(altro.oraFine) && altro.oraInizio.isBefore(oraFine);
+            return altro.notturno() || altro.oraFine.isAfter(oraInizio);
         }
 
-        // La parte dopo mezzanotte appartiene al giorno successivo.
-        if (notturno && giornoSettimana.plus(1) == altro.giornoSettimana) {
+        if (notturno() && giornoSettimana.plus(1) == altro.giornoSettimana) {
             return altro.oraInizio.isBefore(oraFine);
         }
-        if (altroNotturno && altro.giornoSettimana.plus(1) == giornoSettimana) {
+        if (altro.notturno() && altro.giornoSettimana.plus(1) == giornoSettimana) {
             return oraInizio.isBefore(altro.oraFine);
         }
         return false;
     }
 
+    private boolean notturno() {
+        return oraFine.isBefore(oraInizio);
+    }
+
     private LocalDateTime calcolaFine(LocalDate giorno) {
-        if (oraFine.isBefore(oraInizio)) {
+        if (notturno()) {
             giorno = giorno.plusDays(1);
         }
         return giorno.atTime(oraFine);

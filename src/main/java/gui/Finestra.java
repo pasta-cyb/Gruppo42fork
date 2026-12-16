@@ -185,53 +185,33 @@ public abstract class Finestra {
     }
 
     private void $$$setupUI$$$() {
-        pannello = new JPanel();
-        pannello.setLayout(new GridBagLayout());
+        pannello = new JPanel(new GridBagLayout());
         pannello.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        pannelloPulsanti = new JPanel();
-        pannelloPulsanti.setLayout(new GridBagLayout());
-        GridBagConstraints posizione2 = new GridBagConstraints();
-        posizione2.gridx = 0;
-        posizione2.gridy = 0;
-        posizione2.gridwidth = 1;
-        posizione2.gridheight = 2;
-        posizione2.weightx = 0.0;
-        posizione2.weighty = 0.0;
-        posizione2.fill = 1;
-        posizione2.anchor = GridBagConstraints.WEST;
-        posizione2.insets = new Insets(5, 5, 5, 5);
-        pannello.add(pannelloPulsanti, posizione2);
-        titoloRisultati = new JLabel();
-        titoloRisultati.setText("Gestione Ospedale");
-        GridBagConstraints posizione3 = new GridBagConstraints();
-        posizione3.gridx = 1;
-        posizione3.gridy = 0;
-        posizione3.gridwidth = 1;
-        posizione3.gridheight = 1;
-        posizione3.weightx = 1.0;
-        posizione3.weighty = 0.0;
-        posizione3.fill = 1;
-        posizione3.anchor = GridBagConstraints.WEST;
-        posizione3.insets = new Insets(5, 5, 5, 5);
-        pannello.add(titoloRisultati, posizione3);
-        scorrimentoRisultati = new JScrollPane();
-        scorrimentoRisultati.setPreferredSize(new Dimension(860, 430));
-        areaRisultati = new JTextArea();
+        pannelloPulsanti = new JPanel(new GridBagLayout());
+        titoloRisultati = new JLabel("Gestione Ospedale");
+        areaRisultati = new JTextArea(20, 70);
         areaRisultati.setEditable(false);
-        areaRisultati.setRows(20);
-        areaRisultati.setColumns(70);
-        scorrimentoRisultati.setViewportView(areaRisultati);
-        GridBagConstraints posizione5 = new GridBagConstraints();
-        posizione5.gridx = 1;
-        posizione5.gridy = 1;
-        posizione5.gridwidth = 1;
-        posizione5.gridheight = 1;
-        posizione5.weightx = 1.0;
-        posizione5.weighty = 1.0;
-        posizione5.fill = 3;
-        posizione5.anchor = GridBagConstraints.WEST;
-        posizione5.insets = new Insets(5, 5, 5, 5);
-        pannello.add(scorrimentoRisultati, posizione5);
+        scorrimentoRisultati = new JScrollPane(areaRisultati);
+        scorrimentoRisultati.setPreferredSize(new Dimension(860, 430));
+
+        GridBagConstraints posizione = new GridBagConstraints();
+        posizione.insets = new Insets(5, 5, 5, 5);
+        posizione.anchor = GridBagConstraints.WEST;
+        posizione.fill = GridBagConstraints.HORIZONTAL;
+        posizione.gridx = 0;
+        posizione.gridy = 0;
+        posizione.gridheight = 2;
+        pannello.add(pannelloPulsanti, posizione);
+
+        posizione.gridx = 1;
+        posizione.gridheight = 1;
+        posizione.weightx = 1;
+        pannello.add(titoloRisultati, posizione);
+
+        posizione.gridy = 1;
+        posizione.weighty = 1;
+        posizione.fill = GridBagConstraints.BOTH;
+        pannello.add(scorrimentoRisultati, posizione);
     }
 
     public JComponent $$$getRootComponent$$$() {

@@ -15,7 +15,6 @@ public class OspedalePostgresDao implements OspedaleDAO {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
                 Ospedale dati = caricaDati(connessione);
-
                 connessione.commit();
                 return dati;
             } catch (SQLException | RuntimeException e) {
@@ -77,17 +76,17 @@ public class OspedalePostgresDao implements OspedaleDAO {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
                 Ospedale dati = caricaDati(connessione);
-                Ricovero ricovero = new Ricovero(cercaPaziente(dati, codiceFiscale), cercaLetto(dati, codiceLetto),
-                        inizio, prevista);
+                Paziente paziente = cercaPaziente(dati, codiceFiscale);
+                Letto letto = cercaLetto(dati, codiceLetto);
+                Ricovero ricovero = new Ricovero(paziente, letto, inizio, prevista);
                 dati.registraRicovero(ricovero);
                 String sql = "INSERT INTO ricovero (paziente, letto, inizio, dimissione_prevista) VALUES (?, ?, ?, ?)";
                 try (PreparedStatement comando = connessione.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-                    comando.setString(1, ricovero.getPaziente().getCodiceFiscale());
-                    comando.setString(2, ricovero.getLetto().getCodiceLetto());
+                    comando.setString(1, paziente.getCodiceFiscale());
+                    comando.setString(2, letto.getCodiceLetto());
                     comando.setTimestamp(3, Timestamp.valueOf(inizio));
                     comando.setTimestamp(4, Timestamp.valueOf(prevista));
-                    comando.executeUpdate();
-                    ricovero.assegnaId(leggiId(comando));
+                    ricovero.assegnaId(inserisciConId(comando));
                 }
                 connessione.commit();
                 return dati;
@@ -105,14 +104,19 @@ public class OspedalePostgresDao implements OspedaleDAO {
             try {
                 Ospedale dati = caricaDati(connessione);
                 Ricovero ricovero = cercaRicovero(dati, id);
-                dati.modificaRicovero(ricovero, cercaLetto(dati, codiceLetto), inizio, prevista, effettiva);
+                Letto letto = cercaLetto(dati, codiceLetto);
+                dati.modificaRicovero(ricovero, letto, inizio, prevista, effettiva);
                 String sql = "UPDATE ricovero SET letto = ?, inizio = ?, dimissione_prevista = ?, "
                         + "dimissione_effettiva = ? WHERE id = ?";
                 try (PreparedStatement comando = connessione.prepareStatement(sql)) {
-                    comando.setString(1, ricovero.getLetto().getCodiceLetto());
+                    comando.setString(1, letto.getCodiceLetto());
                     comando.setTimestamp(2, Timestamp.valueOf(inizio));
                     comando.setTimestamp(3, Timestamp.valueOf(prevista));
-                    comando.setTimestamp(4, effettiva == null ? null : Timestamp.valueOf(effettiva));
+                    if (effettiva == null) {
+                        comando.setNull(4, Types.TIMESTAMP);
+                    } else {
+                        comando.setTimestamp(4, Timestamp.valueOf(effettiva));
+                    }
                     comando.setInt(5, id);
                     controllaAggiornamento(comando.executeUpdate());
                 }
@@ -155,19 +159,19 @@ public class OspedalePostgresDao implements OspedaleDAO {
         try (Connection connessione = ConnessioneDatabase.getConnessione()) {
             try {
                 Ospedale dati = caricaDati(connessione);
-                Prestazione prestazione = new Prestazione(tipo, inizio, fine, cercaMedico(dati, loginMedico),
-                        cercaRicovero(dati, idRicovero));
+                Medico medico = cercaMedico(dati, loginMedico);
+                Ricovero ricovero = cercaRicovero(dati, idRicovero);
+                Prestazione prestazione = new Prestazione(tipo, inizio, fine, medico, ricovero);
                 dati.registraPrestazione(prestazione);
                 String sql = "INSERT INTO prestazione (ricovero, medico, tipo, inizio, fine, esito) VALUES (?, ?, ?, ?, ?, ?)";
                 try (PreparedStatement comando = connessione.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                     comando.setInt(1, idRicovero);
-                    comando.setString(2, prestazione.getMedico().getLogin());
+                    comando.setString(2, medico.getLogin());
                     comando.setString(3, prestazione.getTipo());
                     comando.setTimestamp(4, Timestamp.valueOf(inizio));
                     comando.setTimestamp(5, Timestamp.valueOf(fine));
                     comando.setString(6, prestazione.getEsito());
-                    comando.executeUpdate();
-                    prestazione.assegnaId(leggiId(comando));
+                    prestazione.assegnaId(inserisciConId(comando));
                 }
                 connessione.commit();
                 return dati;
@@ -184,8 +188,10 @@ public class OspedalePostgresDao implements OspedaleDAO {
             try {
                 Ospedale dati = caricaDati(connessione);
                 Prestazione prestazione = cercaPrestazione(dati, idPrestazione);
-                dati.modificaEsito(cercaMedico(dati, loginMedico), prestazione, esito);
-                try (PreparedStatement comando = connessione.prepareStatement("UPDATE prestazione SET esito = ? WHERE id = ?")) {
+                Medico medico = cercaMedico(dati, loginMedico);
+                dati.modificaEsito(medico, prestazione, esito);
+                String sql = "UPDATE prestazione SET esito = ? WHERE id = ?";
+                try (PreparedStatement comando = connessione.prepareStatement(sql)) {
                     comando.setString(1, prestazione.getEsito());
                     comando.setInt(2, idPrestazione);
                     controllaAggiornamento(comando.executeUpdate());
@@ -217,7 +223,8 @@ public class OspedalePostgresDao implements OspedaleDAO {
         return dati;
     }
 
-    private int leggiId(PreparedStatement comando) throws SQLException {
+    private int inserisciConId(PreparedStatement comando) throws SQLException {
+        comando.executeUpdate();
         try (ResultSet chiavi = comando.getGeneratedKeys()) {
             if (!chiavi.next()) {
                 throw new SQLException("ID del nuovo elemento non disponibile.");
@@ -245,7 +252,8 @@ public class OspedalePostgresDao implements OspedaleDAO {
         try (PreparedStatement comando = connessione.prepareStatement("SELECT reparto, numero FROM stanza ORDER BY reparto, numero");
              ResultSet righe = comando.executeQuery()) {
             while (righe.next()) {
-                dati.aggiungiStanza(cercaReparto(dati, righe.getString("reparto")), new Stanza(righe.getInt("numero")));
+                Reparto reparto = cercaReparto(dati, righe.getString("reparto"));
+                dati.aggiungiStanza(reparto, new Stanza(righe.getInt("numero")));
             }
         }
     }
@@ -255,12 +263,8 @@ public class OspedalePostgresDao implements OspedaleDAO {
              ResultSet righe = comando.executeQuery()) {
             while (righe.next()) {
                 Reparto reparto = cercaReparto(dati, righe.getString("reparto"));
-                Stanza stanza = null;
-                for (Stanza candidata : reparto.getStanze()) {
-                    if (candidata.getNumeroStanza() == righe.getInt("numero_stanza")) {
-                        stanza = candidata;
-                    }
-                }
+                int numero = righe.getInt("numero_stanza");
+                Stanza stanza = cercaStanza(reparto, numero);
                 dati.aggiungiLetto(new Letto(righe.getString("codice"), stanza));
             }
         }
@@ -270,11 +274,13 @@ public class OspedalePostgresDao implements OspedaleDAO {
         try (PreparedStatement comando = connessione.prepareStatement("SELECT login, password, ruolo, matricola, reparto FROM utente ORDER BY login");
              ResultSet righe = comando.executeQuery()) {
             while (righe.next()) {
+                String login = righe.getString("login");
+                String password = righe.getString("password");
                 if ("MEDICO".equals(righe.getString("ruolo"))) {
-                    Medico medico = new Medico(righe.getString("login"), righe.getString("password"), righe.getString("matricola"));
+                    Medico medico = new Medico(login, password, righe.getString("matricola"));
                     dati.aggiungiMedico(cercaReparto(dati, righe.getString("reparto")), medico);
                 } else {
-                    dati.aggiungiAmministratore(new Amministratore(righe.getString("login"), righe.getString("password")));
+                    dati.aggiungiAmministratore(new Amministratore(login, password));
                 }
             }
         }
@@ -293,11 +299,16 @@ public class OspedalePostgresDao implements OspedaleDAO {
         try (PreparedStatement comando = connessione.prepareStatement("SELECT id, paziente, letto, inizio, dimissione_prevista, dimissione_effettiva FROM ricovero ORDER BY id");
              ResultSet righe = comando.executeQuery()) {
             while (righe.next()) {
-                Timestamp effettiva = righe.getTimestamp("dimissione_effettiva");
-                Ricovero ricovero = new Ricovero(righe.getInt("id"), cercaPaziente(dati, righe.getString("paziente")),
-                        cercaLetto(dati, righe.getString("letto")), righe.getTimestamp("inizio").toLocalDateTime(),
-                        righe.getTimestamp("dimissione_prevista").toLocalDateTime(),
-                        effettiva == null ? null : effettiva.toLocalDateTime());
+                Paziente paziente = cercaPaziente(dati, righe.getString("paziente"));
+                Letto letto = cercaLetto(dati, righe.getString("letto"));
+                LocalDateTime inizio = righe.getTimestamp("inizio").toLocalDateTime();
+                LocalDateTime prevista = righe.getTimestamp("dimissione_prevista").toLocalDateTime();
+                Timestamp uscita = righe.getTimestamp("dimissione_effettiva");
+                LocalDateTime effettiva = null;
+                if (uscita != null) {
+                    effettiva = uscita.toLocalDateTime();
+                }
+                Ricovero ricovero = new Ricovero(righe.getInt("id"), paziente, letto, inizio, prevista, effettiva);
                 dati.registraRicovero(ricovero);
             }
         }
@@ -308,8 +319,10 @@ public class OspedalePostgresDao implements OspedaleDAO {
              ResultSet righe = comando.executeQuery()) {
             while (righe.next()) {
                 Medico medico = cercaMedico(dati, righe.getString("medico"));
-                dati.aggiungiTurno(new Turno(DayOfWeek.of(righe.getInt("giorno")),
-                        righe.getTime("ora_inizio").toLocalTime(), righe.getTime("ora_fine").toLocalTime(), medico));
+                DayOfWeek giorno = DayOfWeek.of(righe.getInt("giorno"));
+                LocalTime inizio = righe.getTime("ora_inizio").toLocalTime();
+                LocalTime fine = righe.getTime("ora_fine").toLocalTime();
+                dati.aggiungiTurno(new Turno(giorno, inizio, fine, medico));
             }
         }
     }
@@ -318,37 +331,48 @@ public class OspedalePostgresDao implements OspedaleDAO {
         try (PreparedStatement comando = connessione.prepareStatement("SELECT id, ricovero, medico, tipo, inizio, fine, esito FROM prestazione ORDER BY id");
              ResultSet righe = comando.executeQuery()) {
             while (righe.next()) {
+                Medico medico = cercaMedico(dati, righe.getString("medico"));
+                Ricovero ricovero = cercaRicovero(dati, righe.getInt("ricovero"));
+                LocalDateTime inizio = righe.getTimestamp("inizio").toLocalDateTime();
+                LocalDateTime fine = righe.getTimestamp("fine").toLocalDateTime();
                 Prestazione prestazione = new Prestazione(righe.getInt("id"), righe.getString("tipo"),
-                        righe.getTimestamp("inizio").toLocalDateTime(), righe.getTimestamp("fine").toLocalDateTime(),
-                        cercaMedico(dati, righe.getString("medico")), cercaRicovero(dati, righe.getInt("ricovero")),
-                        righe.getString("esito"));
+                        inizio, fine, medico, ricovero, righe.getString("esito"));
                 dati.registraPrestazione(prestazione);
             }
         }
     }
 
+    private Stanza cercaStanza(Reparto reparto, int numero) {
+        for (Stanza stanza : reparto.getStanze()) {
+            if (stanza.getNumeroStanza() == numero) {
+                return stanza;
+            }
+        }
+        throw new IllegalArgumentException("Stanza non trovata nel database.");
+    }
+
     private Reparto cercaReparto(Ospedale dati, String nome) {
-        for (Reparto elemento : dati.getReparti()) {
-            if (elemento.getNome().equalsIgnoreCase(nome)) {
-                return elemento;
+        for (Reparto reparto : dati.getReparti()) {
+            if (reparto.getNome().equalsIgnoreCase(nome)) {
+                return reparto;
             }
         }
         throw new IllegalArgumentException("Reparto non trovato nel database.");
     }
 
     private Paziente cercaPaziente(Ospedale dati, String codiceFiscale) {
-        for (Paziente elemento : dati.getPazienti()) {
-            if (elemento.getCodiceFiscale().equalsIgnoreCase(codiceFiscale)) {
-                return elemento;
+        for (Paziente paziente : dati.getPazienti()) {
+            if (paziente.getCodiceFiscale().equalsIgnoreCase(codiceFiscale)) {
+                return paziente;
             }
         }
         throw new IllegalArgumentException("Paziente non trovato nel database.");
     }
 
     private Ricovero cercaRicovero(Ospedale dati, int id) {
-        for (Ricovero elemento : dati.getRicoveri()) {
-            if (elemento.getId() == id) {
-                return elemento;
+        for (Ricovero ricovero : dati.getRicoveri()) {
+            if (ricovero.getId() == id) {
+                return ricovero;
             }
         }
         throw new IllegalArgumentException("Ricovero non trovato nel database.");

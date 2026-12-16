@@ -146,9 +146,7 @@ public class Controller {
 
     public void modificaPaziente(int indicePaziente, String nome, String cognome) {
         controllaAmministratore();
-        List<Paziente> pazienti = ospedale.getPazienti();
-        controllaIndice(indicePaziente, pazienti.size());
-        Paziente paziente = pazienti.get(indicePaziente);
+        Paziente paziente = getPaziente(indicePaziente);
         if (ospedaleDAO == null) {
             paziente.modificaAnagrafica(nome, cognome);
         } else {
@@ -162,9 +160,7 @@ public class Controller {
 
     public String[] getDatiPaziente(int indicePaziente) {
         controllaAmministratore();
-        List<Paziente> pazienti = ospedale.getPazienti();
-        controllaIndice(indicePaziente, pazienti.size());
-        Paziente paziente = pazienti.get(indicePaziente);
+        Paziente paziente = getPaziente(indicePaziente);
         return new String[]{paziente.getCodiceFiscale(), paziente.getNome(), paziente.getCognome()};
     }
 
@@ -179,9 +175,7 @@ public class Controller {
 
     public void registraRicovero(int indicePaziente, String codiceLetto, String inizio, String prevista) {
         controllaAmministratore();
-        List<Paziente> pazienti = ospedale.getPazienti();
-        controllaIndice(indicePaziente, pazienti.size());
-        Paziente paziente = pazienti.get(indicePaziente);
+        Paziente paziente = getPaziente(indicePaziente);
         Ricovero ricovero = new Ricovero(paziente, cercaLetto(codiceLetto),
                 leggiDataOra(inizio), leggiDataOra(prevista));
         if (ospedaleDAO == null) {
@@ -198,9 +192,7 @@ public class Controller {
 
     public void modificaRicovero(int indiceRicovero, String codiceLetto, String inizio, String prevista) {
         controllaAmministratore();
-        List<Ricovero> ricoveri = ospedale.getRicoveri();
-        controllaIndice(indiceRicovero, ricoveri.size());
-        Ricovero ricovero = ricoveri.get(indiceRicovero);
+        Ricovero ricovero = getRicovero(indiceRicovero);
         String effettiva = "";
         if (ricovero.getDataOraDimissioneEffettiva() != null) {
             effettiva = ricovero.getDataOraDimissioneEffettiva().format(FORMATO_DATA_ORA);
@@ -211,9 +203,7 @@ public class Controller {
     public void modificaRicovero(int indiceRicovero, String codiceLetto, String inizio,
                                 String prevista, String effettiva) {
         controllaAmministratore();
-        List<Ricovero> ricoveri = ospedale.getRicoveri();
-        controllaIndice(indiceRicovero, ricoveri.size());
-        Ricovero ricovero = ricoveri.get(indiceRicovero);
+        Ricovero ricovero = getRicovero(indiceRicovero);
         LocalDateTime dimissione = null;
         if (effettiva != null && !effettiva.trim().isEmpty()) {
             dimissione = leggiDataOra(effettiva);
@@ -233,9 +223,7 @@ public class Controller {
 
     public String[] getDatiRicovero(int indiceRicovero) {
         controllaAmministratore();
-        List<Ricovero> ricoveri = ospedale.getRicoveri();
-        controllaIndice(indiceRicovero, ricoveri.size());
-        Ricovero ricovero = ricoveri.get(indiceRicovero);
+        Ricovero ricovero = getRicovero(indiceRicovero);
         String effettiva = "";
         if (ricovero.getDataOraDimissioneEffettiva() != null) {
             effettiva = ricovero.getDataOraDimissioneEffettiva().format(FORMATO_DATA_ORA);
@@ -247,9 +235,7 @@ public class Controller {
 
     public void dimettiPaziente(int indiceRicovero, String dimissione) {
         controllaAmministratore();
-        List<Ricovero> ricoveri = ospedale.getRicoveri();
-        controllaIndice(indiceRicovero, ricoveri.size());
-        Ricovero ricovero = ricoveri.get(indiceRicovero);
+        Ricovero ricovero = getRicovero(indiceRicovero);
         LocalDateTime effettiva = leggiDataOra(dimissione);
         if (ospedaleDAO == null) {
             ospedale.dimettiPaziente(ricovero, effettiva);
@@ -380,9 +366,7 @@ public class Controller {
 
     public void modificaEsito(int indicePrestazione, String esito) {
         Medico medico = getMedicoCorrente();
-        List<Prestazione> prestazioni = medico.getPrestazioni();
-        controllaIndice(indicePrestazione, prestazioni.size());
-        Prestazione prestazione = prestazioni.get(indicePrestazione);
+        Prestazione prestazione = getPrestazione(medico, indicePrestazione);
         if (ospedaleDAO == null) {
             ospedale.modificaEsito(medico, prestazione, esito);
         } else {
@@ -396,9 +380,7 @@ public class Controller {
 
     public String getEsitoPrestazione(int indicePrestazione) {
         Medico medico = getMedicoCorrente();
-        List<Prestazione> prestazioni = medico.getPrestazioni();
-        controllaIndice(indicePrestazione, prestazioni.size());
-        return prestazioni.get(indicePrestazione).getEsito();
+        return getPrestazione(medico, indicePrestazione).getEsito();
     }
 
     public List<String> getAgendaGiornaliera(String data) {
@@ -444,6 +426,7 @@ public class Controller {
             throw new IllegalArgumentException("Effettuare prima l'accesso.");
         }
     }
+
     private void controllaAmministratore() {
         if (!isAmministratore()) {
             throw new IllegalArgumentException("Operazione riservata all'amministratore.");
@@ -475,6 +458,24 @@ public class Controller {
             }
         }
         return risultato;
+    }
+
+    private Paziente getPaziente(int indice) {
+        List<Paziente> pazienti = ospedale.getPazienti();
+        controllaIndice(indice, pazienti.size());
+        return pazienti.get(indice);
+    }
+
+    private Ricovero getRicovero(int indice) {
+        List<Ricovero> ricoveri = ospedale.getRicoveri();
+        controllaIndice(indice, ricoveri.size());
+        return ricoveri.get(indice);
+    }
+
+    private Prestazione getPrestazione(Medico medico, int indice) {
+        List<Prestazione> prestazioni = medico.getPrestazioni();
+        controllaIndice(indice, prestazioni.size());
+        return prestazioni.get(indice);
     }
 
     private void controllaIndice(int indice, int dimensione) {

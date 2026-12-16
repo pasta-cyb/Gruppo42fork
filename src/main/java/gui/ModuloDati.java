@@ -39,22 +39,18 @@ public class ModuloDati {
     }
 
     private void $$$setupUI$$$() {
-        pannello = new JPanel();
-        pannello.setLayout(new GridBagLayout());
+        pannello = new JPanel(new GridBagLayout());
         pannello.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        pannelloCampi = new JPanel();
-        pannelloCampi.setLayout(new GridBagLayout());
-        GridBagConstraints posizione2 = new GridBagConstraints();
-        posizione2.gridx = 0;
-        posizione2.gridy = 0;
-        posizione2.gridwidth = 1;
-        posizione2.gridheight = 1;
-        posizione2.weightx = 1.0;
-        posizione2.weighty = 1.0;
-        posizione2.fill = 3;
-        posizione2.anchor = GridBagConstraints.WEST;
-        posizione2.insets = new Insets(5, 5, 5, 5);
-        pannello.add(pannelloCampi, posizione2);
+        pannelloCampi = new JPanel(new GridBagLayout());
+
+        GridBagConstraints posizione = new GridBagConstraints();
+        posizione.gridx = 0;
+        posizione.gridy = 0;
+        posizione.weightx = 1;
+        posizione.weighty = 1;
+        posizione.fill = GridBagConstraints.BOTH;
+        posizione.insets = new Insets(5, 5, 5, 5);
+        pannello.add(pannelloCampi, posizione);
     }
 
     public JComponent $$$getRootComponent$$$() {
