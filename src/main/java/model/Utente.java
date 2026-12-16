@@ -5,10 +5,10 @@ public class Utente {
     private String password;
 
     public Utente(String login, String password) {
-        if (login == null || login.trim().isEmpty()) {
+        if (login == null||login.trim().isEmpty()) {
             throw new IllegalArgumentException("Inserire la login.");
         }
-        if (password == null || password.trim().isEmpty()) {
+        if (password == null||password.trim().isEmpty()) {
             throw new IllegalArgumentException("Inserire la password.");
         }
         this.login = login.trim();
@@ -16,7 +16,7 @@ public class Utente {
     }
 
     public boolean login(String login, String password) {
-        return this.login.equals(login) && this.password.equals(password);
+        return this.login.equals(login)&&this.password.equals(password);
     }
 
     public String getLogin() {

@@ -6,11 +6,11 @@ public class Paziente {
     private String cognome;
 
     public Paziente(String codiceFiscale, String nome, String cognome) {
-        if (codiceFiscale == null || codiceFiscale.trim().isEmpty()) {
+        if (codiceFiscale==null||codiceFiscale.trim().isEmpty()) {
             throw new IllegalArgumentException("Inserire il codice fiscale.");
         }
         this.codiceFiscale = codiceFiscale.trim();
-        if (nome == null || nome.trim().isEmpty() || cognome == null || cognome.trim().isEmpty()) {
+        if (nome==null||nome.trim().isEmpty()||cognome==null||cognome.trim().isEmpty()) {
             throw new IllegalArgumentException("Inserire nome e cognome.");
         }
         this.nome = nome.trim();
@@ -18,7 +18,7 @@ public class Paziente {
     }
 
     public void modificaAnagrafica(String nome, String cognome) {
-        if (nome == null || nome.trim().isEmpty() || cognome == null || cognome.trim().isEmpty()) {
+        if (nome==null||nome.trim().isEmpty()||cognome==null||cognome.trim().isEmpty()) {
             throw new IllegalArgumentException("Inserire nome e cognome.");
         }
         this.nome = nome.trim();
